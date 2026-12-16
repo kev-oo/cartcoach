@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The app's tabs. Home opens first and can switch to the others. New people see the setup first.
 struct RootView: View {
-    @State private var selection: AppTab = .home
+    @State private var selection: AppTab = .today
     @Query private var savedPlans: [SavedPlan]
     @AppStorage(SetupKeys.done) private var setupDone = false
     /// Decided once on launch, so saving the first plan doesn't swap screens mid-setup.
@@ -39,8 +39,8 @@ struct RootView: View {
 
     private var tabs: some View {
         TabView(selection: $selection) {
-            Tab("Home", systemImage: "house", value: .home) {
-                HomeScreen(selection: $selection)
+            Tab("Today", systemImage: "house", value: .today) {
+                TodayScreen(selection: $selection)
             }
             Tab("Scan", systemImage: "barcode.viewfinder", value: .scan) {
                 ScanScreen()
@@ -54,6 +54,11 @@ struct RootView: View {
         }
         .fontDesign(.default)
     }
+}
+
+/// The tabs, so screens can switch to one another.
+enum AppTab: Hashable {
+    case today, scan, plan, pantry
 }
 
 #Preview {

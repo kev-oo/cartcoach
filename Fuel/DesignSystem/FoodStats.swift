@@ -170,14 +170,31 @@ struct MacroRing: View {
     }
 }
 
-/// A planned number against its daily aim, with a ring. Wide for calories, small for the rest.
+/// A number with a ring, wide for calories and small for the rest: "1,790 / Calories left".
 struct RingCard: View {
     let macro: Macro
     let value: Double
-    let aim: Double
+    let progress: Double
+    let caption: String
+    let detail: String?
     let wide: Bool
 
-    private var progress: Double { MacroAims.progress(value, of: aim) }
+    init(macro: Macro, value: Double, progress: Double, caption: String, detail: String? = nil, wide: Bool) {
+        self.macro = macro
+        self.value = value
+        self.progress = progress
+        self.caption = caption
+        self.detail = detail
+        self.wide = wide
+    }
+
+    /// Planned against the daily aim, as on the Plan tab.
+    init(macro: Macro, value: Double, aim: Double, wide: Bool) {
+        self.init(macro: macro, value: value, progress: MacroAims.progress(value, of: aim),
+                  caption: wide ? "\(macro.title) planned" : macro.title,
+                  detail: wide ? "of \(Format.wholeNumber(aim)) a day" : "of \(macro.text(aim))",
+                  wide: wide)
+    }
 
     var body: some View {
         Group {
@@ -185,18 +202,23 @@ struct RingCard: View {
                 HStack(spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(Format.wholeNumber(value))
-                            .font(.system(size: 40, weight: .semibold).monospacedDigit())
+                            .font(.system(size: 44, weight: .semibold).monospacedDigit())
                             .contentTransition(.numericText(value: value))
-                        Text("\(macro.title) planned")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text(caption)
                             .font(.subheadline)
-                        Text("of \(Format.wholeNumber(aim)) a day")
-                            .font(.footnote.monospacedDigit())
                             .foregroundStyle(.secondary)
+                        if let detail {
+                            Text(detail)
+                                .font(.footnote.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     Spacer(minLength: 0)
-                    MacroRing(macro: macro, progress: progress, size: 96)
+                    MacroRing(macro: macro, progress: progress, size: 104)
                 }
-                .padding(20)
+                .padding(24)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(macro.text(value))
@@ -204,12 +226,16 @@ struct RingCard: View {
                         .contentTransition(.numericText(value: value))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text(macro.title)
+                    Text(caption)
                         .font(.footnote)
-                    Text("of \(macro.text(aim))")
-                        .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
-                    MacroRing(macro: macro, progress: progress, size: 64)
+                        .lineLimit(2)
+                    if let detail {
+                        Text(detail)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    MacroRing(macro: macro, progress: progress, size: 68)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 12)
                 }
@@ -217,10 +243,11 @@ struct RingCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .statCard(cornerRadius: wide ? 20 : 16)
+        .statCard(cornerRadius: wide ? 24 : 20)
+        .animation(Motion.enter, value: progress)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(macro.title)
-        .accessibilityValue("\(Format.wholeNumber(value)) \(macro.spokenUnit) planned, aim \(Format.wholeNumber(aim)) \(macro.spokenUnit)")
+        .accessibilityLabel(caption)
+        .accessibilityValue([Format.wholeNumber(value) + " " + macro.spokenUnit, detail].compactMap { $0 }.joined(separator: ", "))
     }
 }
 
