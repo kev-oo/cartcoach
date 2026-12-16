@@ -199,12 +199,12 @@ Only one `SavedPlan` is kept: saving a new plan deletes older ones.
 
 **Files:**
 - Create: `Fuel/Features/Planner/PlannerScreen.swift` (setup + plan), `PlanSetupView.swift`, `PlanWeekView.swift`, `SwapSheet.swift`, `GoalsSheet.swift`, `ShoppingListScreen.swift`, `PricesScreen.swift`
-- Modify: `Fuel/Features/Home/HomeScreen.swift` (full-width "Plan my week" tile under the two tiles, above This week), `README.md`
+- Modify: `Fuel/App/RootView.swift` (new **Plan** tab between Scan and Pantry, `AppTab.plan`, icon `calendar`), `Fuel/Features/Home/HomeScreen.swift` (full-width "Plan my week" tile under the two tiles that switches to the Plan tab), `README.md`
 
 **Interfaces — Consumes:** Tasks 1–4.
 
 Behavior (copy from the spec, quoted strings exact):
-- Home tile: with a plan "This week's plan · $38.20 · 152 g a day", without "Pick a budget, get a week of meals". Tap pushes `PlannerScreen`.
+- Plan tab (per Kevin, Dec 16: the 2.0 concept makes Plan its own tab): `PlannerScreen` owns its `NavigationStack`. Home tile: with a plan "This week's plan · $38.20 · 152 g a day", without "Pick a budget, get a week of meals". Tap switches to the Plan tab.
 - `PlannerScreen` shows setup when there's no saved plan, else the plan. "Make a new plan" returns to setup with the last budget.
 - Setup: "Weekly budget" with a `Slider` (20...100, step 1), the amount large with tabular figures; a "Goals" row "150 g protein · 2,400–2,800 cal a day" opening `GoalsSheet`; `PrimaryButtonStyle` "Make my plan". Planning runs in `Task.detached`; the button shows a `ProgressView` meanwhile; seed is random per tap.
 - Plan: header "Your week", "$38.20 of $40", "152 g protein a day · 2,610 cal a day". When `budgetForGoal != nil`: "$25 gets you about 110 g a day. $34 reaches 150 g." When prices changed and the total is over: "Over budget by $2.10" plus "Make a new plan". Day chips Mon–Sun, starting on today. Four meal rows: slot title, meal name, `partsText`, "$1.90 · 48 g". Buttons: "Shopping list" (primary), "Make a new plan" (quiet). Toolbar: "Prices".
