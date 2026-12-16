@@ -11,6 +11,7 @@ struct PlannerScreen: View {
     @AppStorage(PlannerKeys.protein) private var protein = PlanGoals().proteinPerDay
     @AppStorage(PlannerKeys.caloriesLow) private var caloriesLow = PlanGoals().caloriesLow
     @AppStorage(PlannerKeys.caloriesHigh) private var caloriesHigh = PlanGoals().caloriesHigh
+    @AppStorage(SetupKeys.foods) private var foods = ""
 
     @State private var makingNewPlan = false
     @State private var isPlanning = false
@@ -50,11 +51,11 @@ struct PlannerScreen: View {
     private func makePlan() {
         guard !isPlanning else { return }
         isPlanning = true
-        let budget = budget, goals = goals, prices = PriceBook(overrides)
+        let budget = budget, goals = goals, prices = PriceBook(overrides), foods = FoodPrefs(stored: foods)
         let seed = UInt64.random(in: .min ... .max)
         Task {
             let result = await Task.detached(priority: .userInitiated) {
-                MealPlanner().make(budget: budget, goals: goals, prices: prices, seed: seed)
+                MealPlanner().make(budget: budget, goals: goals, prices: prices, foods: foods, seed: seed)
             }.value
             SavedPlan.save(result, budget: budget, seed: seed, in: context)
             withAnimation(Motion.enter) {

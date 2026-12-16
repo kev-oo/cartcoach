@@ -11,6 +11,7 @@ struct SwapSheet: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(SetupKeys.foods) private var foods = ""
 
     private struct Option: Identifiable {
         let meal: Meal
@@ -24,7 +25,7 @@ struct SwapSheet: View {
         let current = plan.meal(day: target.day, slot: target.slot)
         return MealPlanner()
             .alternatives(day: target.day, slot: target.slot, in: plan, budget: max(saved.budget, before.listTotal),
-                          goals: goals, prices: prices)
+                          goals: goals, prices: prices, foods: FoodPrefs(stored: foods))
             .map { meal in
                 var swapped = plan
                 swapped.set(meal.id, day: target.day, slot: target.slot)

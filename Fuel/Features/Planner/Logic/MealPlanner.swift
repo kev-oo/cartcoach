@@ -39,8 +39,9 @@ nonisolated struct MealPlanner: Sendable {
 
     static let maxRepeats = 3
 
-    func make(budget: Double, goals: PlanGoals, prices: PriceBook, seed: UInt64) -> PlanResult {
-        let model = Model(prices: prices, goals: goals)
+    func make(budget: Double, goals: PlanGoals, prices: PriceBook, foods: FoodPrefs = FoodPrefs(),
+              seed: UInt64) -> PlanResult {
+        let model = Model(prices: prices, goals: goals, foods: foods)
         var random = SeededGenerator(seed: seed)
         let planning = Weights.planning(budget: budget)
         var week = search(model, weights: planning, random: &random)
@@ -69,12 +70,13 @@ nonisolated struct MealPlanner: Sendable {
     /// Up to three other meals for one slot that keep the list within budget and under the repeat limit,
     /// closest in cost to the current meal first.
     func alternatives(day: Int, slot: MealSlot, in plan: WeekPlan,
-                      budget: Double, goals: PlanGoals, prices: PriceBook) -> [Meal] {
+                      budget: Double, goals: PlanGoals, prices: PriceBook,
+                      foods: FoodPrefs = FoodPrefs()) -> [Meal] {
         guard let current = plan.meal(day: day, slot: slot) else { return [] }
         let currentCost = current.cost(with: prices)
         let counts = plan.mealCounts
         return MealCatalog.meals(for: slot)
-            .filter { $0.id != current.id && counts[$0.id, default: 0] < Self.maxRepeats }
+            .filter { $0.id != current.id && counts[$0.id, default: 0] < Self.maxRepeats && foods.allows($0) }
             .filter { meal in
                 var swapped = plan
                 swapped.set(meal.id, day: day, slot: slot)
@@ -116,9 +118,11 @@ nonisolated struct MealPlanner: Sendable {
         var calories: Double
         var repeats: Double
         var spend: Double
+        /// Taken off the score for each planned meal with a liked food, so likes only break near-ties.
+        var likes: Double = 0
 
         static func planning(budget: Double) -> Weights {
-            Weights(budget: budget, over: 100_000, shortfall: 50, calories: 0.05, repeats: 0.5, spend: 0.1)
+            Weights(budget: budget, over: 100_000, shortfall: 50, calories: 0.05, repeats: 0.5, spend: 0.1, likes: 0.01)
         }
 
         /// For "how much money reaches the goal": no budget, protein first, then the lowest total.
@@ -137,11 +141,14 @@ nonisolated struct MealPlanner: Sendable {
         let parts: [[(Int, Double)]]
         let unitsPerPackage: [Double]
         let packagePrice: [Double]
-        /// Meal indices allowed in each slot, in `MealSlot.allCases` order.
+        /// Meal indices allowed in each slot, in `MealSlot.allCases` order. Meals with a disliked food are left
+        /// out, unless that would leave the slot empty.
         let slotMeals: [[Int]]
+        /// Per meal: whether it has a liked food.
+        let liked: [Bool]
         let goals: PlanGoals
 
-        init(prices: PriceBook, goals: PlanGoals) {
+        init(prices: PriceBook, goals: PlanGoals, foods: FoodPrefs) {
             let ingredients = MealCatalog.ingredients
             let ingredientIndex = Dictionary(uniqueKeysWithValues: ingredients.enumerated().map { ($1.id, $0) })
             let allMeals = MealCatalog.meals
@@ -153,7 +160,12 @@ nonisolated struct MealPlanner: Sendable {
             }
             unitsPerPackage = ingredients.map(\.unitsPerPackage)
             packagePrice = ingredients.map(prices.packagePrice)
-            slotMeals = MealSlot.allCases.map { slot in allMeals.indices.filter { allMeals[$0].slots.contains(slot) } }
+            slotMeals = MealSlot.allCases.map { slot in
+                let all = allMeals.indices.filter { allMeals[$0].slots.contains(slot) }
+                let allowed = all.filter { foods.allows(allMeals[$0]) }
+                return allowed.isEmpty ? all : allowed
+            }
+            liked = allMeals.map(foods.likes)
             self.goals = goals
         }
 
@@ -235,6 +247,8 @@ nonisolated struct MealPlanner: Sendable {
                 totalProtein += dayProtein
                 lowestDay = min(lowestDay, dayProtein)
             }
+            var likedCount = 0
+            for meal in week where liked[meal] { likedCount += 1 }
             var listTotal = 0.0
             for index in amounts.indices where amounts[index] > 0 {
                 listTotal += (amounts[index] / unitsPerPackage[index] - 1e-9).rounded(.up) * packagePrice[index]
@@ -247,7 +261,7 @@ nonisolated struct MealPlanner: Sendable {
             let repeats = counts.reduce(0) { $0 + max(0, $1 - 1) }
             let over = weights.budget.isFinite ? max(0, listTotal - weights.budget) : 0
             return weights.over * over + weights.shortfall * shortfall + weights.calories * caloriesOff
-                + weights.repeats * Double(repeats) + weights.spend * listTotal
+                + weights.repeats * Double(repeats) + weights.spend * listTotal - weights.likes * Double(likedCount)
         }
 
         func plan(from week: [Int]) -> WeekPlan {
