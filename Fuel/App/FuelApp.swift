@@ -7,6 +7,6 @@ struct FuelApp: App {
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: PantryItem.self)
+        .modelContainer(for: [PantryItem.self, SavedPlan.self, PriceOverride.self])
     }
 }

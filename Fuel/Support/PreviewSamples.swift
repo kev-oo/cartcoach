@@ -36,7 +36,7 @@ enum PreviewSamples {
     /// A pantry with a few purchases at realistic prices.
     static let container: ModelContainer = {
         let container = try! ModelContainer(
-            for: PantryItem.self,
+            for: PantryItem.self, SavedPlan.self, PriceOverride.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let purchases: [(FoodProduct, Double, String)] = [
