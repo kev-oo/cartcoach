@@ -334,6 +334,17 @@ struct ValueSummary: View {
     let value: ProteinValue?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            header
+            if let value, value.gramsPerDollar != nil {
+                Divider()
+                details(for: value)
+            }
+        }
+        .padding(.vertical, 8)
+    }
+
+    private var header: some View {
         HStack(spacing: 16) {
             GradeBadge(grade: value?.grade, size: .large)
 
@@ -344,9 +355,6 @@ struct ValueSummary: View {
                     Text(grade.verdict)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(grade.color)
-                    Text(details(for: value))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 } else {
                     Text("Add the price")
                         .font(.title3.weight(.semibold))
@@ -356,20 +364,26 @@ struct ValueSummary: View {
                 }
             }
         }
-        .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
     }
 
-    private func details(for value: ProteinValue) -> String {
-        var parts: [String] = []
-        if let meal = value.costPerMeal {
-            parts.append("\(Format.money(meal)) per \(Format.wholeNumber(ProteinValue.mealProtein)) g of protein")
+    private func details(for value: ProteinValue) -> some View {
+        VStack(spacing: 0) {
+            if let meal = value.costPerMeal {
+                StatCard(icon: "dollarsign", tint: Brand.gold,
+                         label: "Per \(Format.wholeNumber(ProteinValue.mealProtein)) g of protein",
+                         value: Format.money(meal), inset: 0)
+                    .padding(.vertical, 8)
+            }
+            StatCard(icon: Macro.protein.icon, tint: Macro.protein.tint, label: "Protein in the container",
+                     value: Format.grams(value.totalProtein), inset: 0)
+                .padding(.vertical, 8)
+            if let share = value.proteinCalorieShare {
+                StatCard(icon: Macro.calories.icon, tint: Macro.calories.tint, label: "Of calories from protein",
+                         value: Format.percent(share), inset: 0)
+                    .padding(.vertical, 8)
+            }
         }
-        parts.append("\(Format.grams(value.totalProtein)) in the container")
-        if let share = value.proteinCalorieShare {
-            parts.append("\(Format.percent(share)) of calories from protein")
-        }
-        return parts.joined(separator: "\n")
     }
 }
 

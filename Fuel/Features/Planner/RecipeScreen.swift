@@ -129,28 +129,13 @@ struct RecipeScreen: View {
     }
 
     private func macros(_ meal: Meal) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4)
-        return LazyVGrid(columns: columns, spacing: 8) {
-            tile(Format.wholeNumber(meal.calories), "Calories", lead: false)
-            tile(Format.wholeNumber(meal.protein) + " g", "Protein", lead: true)
-            tile(Format.wholeNumber(meal.carbs) + " g", "Carbs", lead: false)
-            tile(Format.wholeNumber(meal.fat) + " g", "Fat", lead: false)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2)
+        return LazyVGrid(columns: columns, spacing: 12) {
+            ForEach(Macro.allCases, id: \.self) { macro in
+                StatCard(icon: macro.icon, tint: macro.tint, label: macro.title, value: macro.text(macro.value(in: meal)))
+                    .statCard(cornerRadius: 16)
+            }
         }
-    }
-
-    private func tile(_ value: String, _ label: String, lead: Bool) -> some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(.title3.weight(.medium).monospacedDigit())
-                .foregroundStyle(lead ? Color.accentColor : Color.primary)
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 
     private func ingredients(_ meal: Meal) -> some View {

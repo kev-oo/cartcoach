@@ -117,27 +117,31 @@ struct IconCircle: View {
 }
 
 /// An icon circle, a label and a number. Put `.statCard()` on it, or on the group it sits in.
+/// Vertical puts the icon on top, for three cards in a row.
 struct StatCard: View {
     let icon: String
     let tint: Color
     let label: String
     let value: String
+    var vertical = false
+    var inset: CGFloat = 12
 
     var body: some View {
-        HStack(spacing: 12) {
-            IconCircle(icon: icon, tint: tint)
+        let layout = vertical ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            IconCircle(icon: icon, tint: tint, size: vertical ? 36 : 40)
             VStack(alignment: .leading, spacing: 2) {
-                Text(label)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
                 Text(value)
                     .font(.title3.weight(.medium).monospacedDigit())
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                Text(label)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
+            if !vertical { Spacer(minLength: 0) }
         }
-        .padding(12)
+        .padding(inset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -223,9 +227,12 @@ struct RingCard: View {
 /// Protein, carbs and fat of a meal, each with its small icon.
 struct MacroLine: View {
     let meal: Meal
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             ForEach([Macro.protein, .carbs, .fat], id: \.self) { macro in
                 HStack(spacing: 4) {
                     Image(systemName: macro.icon)
@@ -234,6 +241,7 @@ struct MacroLine: View {
                     Text(macro.text(macro.value(in: meal)))
                         .monospacedDigit()
                 }
+                .fixedSize()
             }
         }
         .font(.footnote)

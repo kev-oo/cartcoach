@@ -64,9 +64,15 @@ struct PantryRow: View {
 
             if let gramsPerDollar = value.gramsPerDollar {
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(Format.wholeNumber(gramsPerDollar))
-                        .font(.title3.weight(.semibold))
-                        .monospacedDigit()
+                    HStack(spacing: 4) {
+                        Image(systemName: Macro.protein.icon)
+                            .font(.caption)
+                            .foregroundStyle(Macro.protein.tint)
+                            .accessibilityHidden(true)
+                        Text(Format.wholeNumber(gramsPerDollar))
+                            .font(.title3.weight(.semibold))
+                            .monospacedDigit()
+                    }
                     Text("g per $1")
                         .font(.caption)
                         .foregroundStyle(.secondary)

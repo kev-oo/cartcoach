@@ -276,9 +276,10 @@ private struct TileIcon: View {
 /// Spent, protein and protein per dollar over the last seven days.
 private struct WeekCard: View {
     let week: WeekSummary
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text("This week")
                     .font(.body.weight(.medium))
@@ -287,40 +288,33 @@ private struct WeekCard: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            .padding(.horizontal, 4)
             if week.itemCount == 0 {
                 Text("Tap Bought it on a product and your week adds up here.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .statCard(cornerRadius: 16)
             } else {
-                HStack(spacing: 0) {
-                    stat(Format.money(week.spent), "Spent")
-                    Divider().frame(height: 36)
-                    stat("\(Format.wholeNumber(week.protein)) g", "Protein")
-                    Divider().frame(height: 36)
-                    stat(week.gramsPerDollar.map { "\(Format.wholeNumber($0)) g" } ?? "–", "Per $1")
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    StatCard(icon: "dollarsign", tint: Brand.gold, label: "Spent",
+                             value: Format.money(week.spent), vertical: !typeSize.isAccessibilitySize)
+                        .statCard(cornerRadius: 16)
+                    StatCard(icon: Macro.protein.icon, tint: Macro.protein.tint, label: "Protein",
+                             value: "\(Format.wholeNumber(week.protein)) g", vertical: !typeSize.isAccessibilitySize)
+                        .statCard(cornerRadius: 16)
+                    StatCard(icon: "cart.fill", tint: Macro.protein.tint, label: "Per $1",
+                             value: week.gramsPerDollar.map { "\(Format.wholeNumber($0)) g" } ?? "–", vertical: !typeSize.isAccessibilitySize)
+                        .statCard(cornerRadius: 16)
                 }
             }
         }
-        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20, style: .continuous))
-    }
-
-    private func stat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .font(.title3.weight(.medium).monospacedDigit())
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(label)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
     }
 }
 
-/// Text first, icon after: "Start scanning →".
 private struct TrailingIconLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 6) {

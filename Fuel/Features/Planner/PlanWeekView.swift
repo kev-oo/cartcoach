@@ -182,9 +182,12 @@ struct MealRow: View {
     let slot: MealSlot
     let meal: Meal
     let cost: Double
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        layout {
             MealThumbnail(meal: meal, size: 88)
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(slot.title) · \(Format.money(cost))")
@@ -192,16 +195,18 @@ struct MealRow: View {
                     .foregroundStyle(.secondary)
                 Text(meal.name)
                     .font(.body.weight(.medium))
-                    .lineLimit(2)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 CalorieLabel(calories: meal.calories)
                     .padding(.top, 2)
                 MacroLine(meal: meal)
             }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize {
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

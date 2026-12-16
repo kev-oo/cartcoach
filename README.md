@@ -17,6 +17,7 @@ Hit your protein goals on a student budget. CartCoach tracks **protein, calories
 - **Pick the store** with one tap (your last store is already selected, and you can add your own). Buy the same product at two stores and the product screen shows your latest price at each, like "$0.30 cheaper at Aldi than Walmart".
 - **Plan my week**: drag a weekly budget and tap Make my plan. The app picks 7 days of simple high-protein meals that fit the budget, with a shopping list in whole packages, grouped by aisle. Swap any meal for one that still fits, tick items off as you shop, and set your own prices when they differ from the typical NRV ones. When the budget is too low for your protein goal, the plan says what budget would reach it. Planning runs on the phone in under a second.
 - **Quick setup**: on first launch, one question per screen: your goal and weight (which set protein and calories), a weekly budget, your usual store, and a swipe deck of 20 foods (Like it or Not for me). It then builds your first week. Meals with a food you skip are never planned or offered as swaps. Change any of it later from the gear on Home.
+- **Food stats**: the Plan tab shows the picked day's calories, protein, carbs and fat as rings against your daily aim (fat aims for 30% of calories, carbs fill the rest). Meals show as photo cards with their calories and macros, and the recipe, product and Home screens use the same icon cards.
 - **Recipe pages**: tap a planned meal for its photo, time, cost at your prices, calories, protein, carbs and fat, ingredients and steps. **Start cooking** shows one step at a time in large text, keeps the screen on, and runs timers that keep going while you move between steps.
 
 ## Run it
@@ -54,7 +55,7 @@ Fuel/
 │  └─ Pantry/      PantryScreen, PantryRow
 ├─ DesignSystem/   Brand colors, button styles and motion, grade colors and badge, number formatting
 └─ Support/        Preview data and sample barcodes
-FuelTests/         137 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading, home, stores, meal planner, recipes, setup and food choices
+FuelTests/         143 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading, home, stores, meal planner, recipes, setup, food choices and daily macros
 └─ Fixtures/       A nutrition label and a shelf tag, read end to end by real Vision
 Design/            App icon sources (SVG: light, dark, tinted) and svg2png.swift to re-export them
 ```
