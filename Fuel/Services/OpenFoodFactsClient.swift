@@ -7,7 +7,7 @@ import Foundation
 /// API docs: https://openfoodfacts.github.io/openfoodfacts-server/api/
 struct OpenFoodFactsClient: FoodLookup {
     /// Open Food Facts asks every app to identify itself.
-    static let userAgent = "Fuel/0.1 (iOS)"
+    static let userAgent = "CartCoach/0.2 (iOS)"
     static let fields = [
         "product_name", "brands", "image_front_small_url",
         "serving_size", "serving_quantity", "product_quantity", "nutriments",

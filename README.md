@@ -1,8 +1,8 @@
-# Fuel
+# CartCoach
 
-Hit your protein goals on a student budget. Fuel tracks **protein, calories and dollars together**, starting at the grocery shelf.
+Hit your protein goals on a student budget. CartCoach tracks **protein, calories and dollars together**, starting at the grocery shelf: scan a product and it tells you how much protein each dollar buys.
 
-> Working name. Check the App Store for conflicts before launch.
+> The Xcode project, targets and code still use the original working name, Fuel. Only what users see is called CartCoach.
 
 ## What it does today (v0.2)
 
