@@ -46,6 +46,15 @@ Fuel/
 └─ Support/        Preview data and sample barcodes
 FuelTests/         55 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading
 └─ Fixtures/       A nutrition label and a shelf tag, read end to end by real Vision
+Design/            App icon sources (SVG: light, dark, tinted) and svg2png.swift to re-export them
+```
+
+To change the icon, edit the SVGs in `Design/`, then export each at 1024 px into `Fuel/Assets.xcassets/AppIcon.appiconset` (the light one without transparency):
+
+```
+swift Design/svg2png.swift Design/AppIcon.svg Fuel/Assets.xcassets/AppIcon.appiconset/AppIcon.png 1
+swift Design/svg2png.swift Design/AppIcon-Dark.svg Fuel/Assets.xcassets/AppIcon.appiconset/AppIcon-Dark.png 0
+swift Design/svg2png.swift Design/AppIcon-Tinted.svg Fuel/Assets.xcassets/AppIcon.appiconset/AppIcon-Tinted.png 0
 ```
 
 Decisions worth knowing:
