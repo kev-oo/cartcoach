@@ -20,7 +20,8 @@ struct AppTabBar: View {
                         withAnimation(Motion.feedback) { selection = item.tab }
                     } label: {
                         VStack(spacing: 4) {
-                            Image(systemName: selected ? item.icon + ".fill" : item.icon)
+                            Image(systemName: item.icon)
+                                .symbolVariant(selected ? .fill : .none)
                                 .font(.system(size: 20, weight: .medium))
                                 .frame(height: 24)
                             Text(item.title)
@@ -63,5 +64,7 @@ struct AppTabBar: View {
         .padding(.horizontal, 20)
         .padding(.bottom, 4)
         .sensoryFeedback(.selection, trigger: selection)
+        // The bar stays one row; VoiceOver and Large Content still read the full labels.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }

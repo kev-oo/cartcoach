@@ -51,6 +51,7 @@ struct PlanWeekView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .pageWash()
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { appeared = true }
     }
@@ -61,7 +62,8 @@ struct PlanWeekView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Your week")
-                    .font(.system(size: 34, weight: .medium))
+                    .font(.largeTitle.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 NavigationLink("Prices") { PricesScreen() }
                     .buttonStyle(QuietButtonStyle())
@@ -103,37 +105,21 @@ struct PlanWeekView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16, style: .continuous))
+        .statCard(cornerRadius: 20)
     }
 
     // MARK: Days and meals
 
+    /// Monday to Sunday of this week; the plan's day index is the position in it.
     private var dayPicker: some View {
-        let today = PlanText.dayIndex(of: .now)
-        return HStack(spacing: 6) {
-            ForEach(0..<WeekPlan.dayCount, id: \.self) { index in
-                Button {
-                    withAnimation(Motion.feedback) { day = index }
-                } label: {
-                    VStack(spacing: 4) {
-                        Text(PlanText.dayNames[index])
-                            .font(.subheadline.weight(.medium))
-                        Circle()
-                            .frame(width: 4, height: 4)
-                            .opacity(index == today ? 1 : 0)
-                    }
-                    .foregroundStyle(index == day ? Color(.systemBackground) : Color.primary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .background(index == day ? Color.accentColor : Color(.secondarySystemBackground),
-                                in: .rect(cornerRadius: 12, style: .continuous))
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(PlanText.dayNames[index] + (index == today ? ", today" : ""))
-                .accessibilityAddTraits(index == day ? .isSelected : [])
-            }
+        let days = WeekStrip.days(containing: .now)
+        let selected = Binding<Date> {
+            days[min(day, days.count - 1)]
+        } set: { date in
+            day = days.firstIndex(of: date) ?? day
         }
+        return WeekStripView(days: days, selected: selected, today: Calendar.current.startOfDay(for: .now))
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     /// The picked day's planned calories, protein, carbs and fat against the daily aims.

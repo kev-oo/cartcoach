@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Monday to Sunday as day circles. The picked day sits on a white card.
+/// Without `progress` (the plan), every day looks alike.
 /// With `progress`, a day's circle fills by how much of the calorie aim was eaten; days with nothing are dashed.
 struct WeekStripView: View {
     let days: [Date]
@@ -58,7 +59,7 @@ private struct DayCell: View {
             }
             .frame(width: 38, height: 38)
         }
-        .opacity(isFuture && !isSelected ? 0.45 : 1)
+        .opacity(isFuture && tracks && !isSelected ? 0.45 : 1)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity)
         .background {

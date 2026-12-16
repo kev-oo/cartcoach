@@ -201,7 +201,7 @@ struct RingCard: View {
             if wide {
                 HStack(spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(Format.wholeNumber(value))
+                        Text(macro.text(value))
                             .font(.system(size: 44, weight: .semibold).monospacedDigit())
                             .contentTransition(.numericText(value: value))
                             .lineLimit(1)

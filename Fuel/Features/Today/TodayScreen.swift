@@ -50,6 +50,7 @@ struct TodayScreen: View {
                         let calories = DayLog.eaten(eatenOn(day).map(\.macros)).calories
                         return calories > 0 ? calories / max(aims.calories, 1) : nil
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     stats(aims: aims, eaten: eatenMacros, planned: planned, eatenCount: dayEaten.count, week: week)
                     meals(dayEaten)
                 }
@@ -75,7 +76,28 @@ struct TodayScreen: View {
 
     // MARK: Header
 
+    @ViewBuilder
     private func header(_ week: WeekSummary) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 12) {
+                brand
+                HStack(spacing: 8) {
+                    spendPill(week)
+                    Spacer(minLength: 0)
+                    RoundIconButton("gearshape", label: "Settings") { showingSettings = true }
+                }
+            }
+        } else {
+            HStack(spacing: 8) {
+                brand
+                Spacer(minLength: 8)
+                spendPill(week)
+                RoundIconButton("gearshape", label: "Settings") { showingSettings = true }
+            }
+        }
+    }
+
+    private var brand: some View {
         HStack(spacing: 8) {
             Image("BrandMark")
                 .resizable()
@@ -87,17 +109,18 @@ struct TodayScreen: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            Button {
-                selection = .pantry
-            } label: {
-                InfoPill(systemImage: "dollarsign", tint: Brand.gold, text: Format.money(week.spent))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Spent in the last 7 days, \(Format.money(week.spent))")
-            .accessibilityHint("Opens your pantry")
-            RoundIconButton("gearshape", label: "Settings") { showingSettings = true }
         }
+    }
+
+    private func spendPill(_ week: WeekSummary) -> some View {
+        Button {
+            selection = .pantry
+        } label: {
+            InfoPill(systemImage: "dollarsign", tint: Brand.gold, text: Format.money(week.spent))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Spent in the last 7 days, \(Format.money(week.spent))")
+        .accessibilityHint("Opens your pantry")
     }
 
     // MARK: Stats
@@ -136,9 +159,15 @@ struct TodayScreen: View {
         let small: [Macro] = [.protein, .carbs, .fat]
         return VStack(spacing: 12) {
             ring(.calories, aims: aims, eaten: eaten, planned: planned, wide: true)
-            HStack(spacing: 12) {
+            if typeSize.isAccessibilitySize {
                 ForEach(small, id: \.self) { macro in
-                    ring(macro, aims: aims, eaten: eaten, planned: planned, wide: false)
+                    ring(macro, aims: aims, eaten: eaten, planned: planned, wide: true)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    ForEach(small, id: \.self) { macro in
+                        ring(macro, aims: aims, eaten: eaten, planned: planned, wide: false)
+                    }
                 }
             }
         }
@@ -162,8 +191,9 @@ struct TodayScreen: View {
         let planBudget = saved?.budget ?? budget
         let share = planBudget > 0 ? min(week.spent / planBudget, 1) : 0
         let mealCount = plan == nil ? 0 : MealSlot.allCases.count
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
         return VStack(spacing: 12) {
-            HStack(spacing: 12) {
+            layout {
                 StatCard(icon: "dollarsign", tint: Brand.gold, label: "Spent, 7 days", value: Format.money(week.spent), vertical: true)
                     .statCard(cornerRadius: 20)
                 StatCard(icon: Macro.protein.icon, tint: Macro.protein.tint, label: "Protein per $1",

@@ -15,7 +15,8 @@ struct PlanSetupView: View {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Plan my week")
-                        .font(.system(size: 34, weight: .medium))
+                        .font(.largeTitle.weight(.bold))
+                        .accessibilityAddTraits(.isHeader)
                     Text("Pick a budget. We pick simple meals that fit it and hit your protein.")
                         .foregroundStyle(.secondary)
                 }
