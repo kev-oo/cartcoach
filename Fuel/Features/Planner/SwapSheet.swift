@@ -57,20 +57,22 @@ struct SwapSheet: View {
                             try? context.save()
                             dismiss()
                         } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(option.meal.name)
-                                    .font(.body.weight(.medium))
-                                Text(option.meal.partsText)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text(option.change)
-                                    .font(.subheadline.monospacedDigit())
-                                    .padding(.top, 2)
+                            HStack(spacing: 12) {
+                                MealThumbnail(meal: option.meal, size: 72)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(option.meal.name)
+                                        .font(.body.weight(.medium))
+                                    CalorieLabel(calories: option.meal.calories)
+                                    MacroLine(meal: option.meal)
+                                    Text(option.change)
+                                        .font(.footnote.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 0)
                             }
-                            .padding(16)
+                            .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16, style: .continuous))
+                            .statCard(cornerRadius: 16)
                             .contentShape(.rect)
                         }
                         .buttonStyle(.plain)

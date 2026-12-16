@@ -11,6 +11,7 @@ struct PlanWeekView: View {
 
     @State private var day = PlanText.dayIndex(of: .now)
     @State private var appeared = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var totals: PlanTotals { ShoppingList.totals(for: plan, prices: prices) }
     private var overBy: Double { totals.listTotal - saved.budget }
@@ -30,6 +31,8 @@ struct PlanWeekView: View {
                 }
                 dayPicker
                     .entrance(appeared, order: 1)
+                dayRings
+                    .entrance(appeared, order: 2)
                 meals
                     .entrance(appeared, order: 2)
                 VStack(spacing: 12) {
@@ -133,10 +136,26 @@ struct PlanWeekView: View {
         }
     }
 
+    /// The picked day's planned calories, protein, carbs and fat against the daily aims.
+    private var dayRings: some View {
+        let planned = Macros.day(day, in: plan)
+        let aims = MacroAims(goals: goals)
+        let small: [Macro] = [.protein, .carbs, .fat]
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 3)
+        return VStack(spacing: 12) {
+            RingCard(macro: .calories, value: planned.calories, aim: aims.calories, wide: true)
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(small, id: \.self) { macro in
+                    RingCard(macro: macro, value: macro.value(in: planned), aim: macro.value(in: aims), wide: false)
+                }
+            }
+        }
+        .animation(Motion.enter, value: day)
+    }
+
     private var meals: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(MealSlot.allCases.enumerated()), id: \.element) { position, slot in
-                if position > 0 { Divider().padding(.leading, 16) }
+        VStack(spacing: 12) {
+            ForEach(MealSlot.allCases, id: \.self) { slot in
                 if let meal = plan.meal(day: day, slot: slot) {
                     NavigationLink {
                         RecipeScreen(saved: saved, target: SwapTarget(day: day, slot: slot), prices: prices, goals: goals)
@@ -148,7 +167,6 @@ struct PlanWeekView: View {
                 }
             }
         }
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -159,37 +177,60 @@ struct SwapTarget: Identifiable, Hashable {
     var id: String { "\(day)-\(slot.rawValue)" }
 }
 
-/// One meal: the slot, what it is, what goes in it, and its cost and protein.
+/// One meal as a card: its photo, the slot and price, the name, calories and macros.
 struct MealRow: View {
     let slot: MealSlot
     let meal: Meal
     let cost: Double
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(slot.title)
-                    .font(.caption)
+        HStack(alignment: .center, spacing: 12) {
+            MealThumbnail(meal: meal, size: 88)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(slot.title) · \(Format.money(cost))")
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Text(meal.name)
                     .font(.body.weight(.medium))
-                Text(meal.partsText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("\(Format.money(cost)) · \(Format.wholeNumber(meal.protein)) g")
-                    .font(.subheadline.monospacedDigit())
+                    .lineLimit(2)
+                CalorieLabel(calories: meal.calories)
                     .padding(.top, 2)
+                MacroLine(meal: meal)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.tertiary)
-                .padding(.top, 2)
                 .accessibilityHidden(true)
         }
-        .padding(16)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .statCard()
         .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A meal's photo, cropped square with rounded corners. A fork and knife when there's no photo.
+struct MealThumbnail: View {
+    let meal: Meal
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            if UIImage(named: meal.photoName) != nil {
+                Image(meal.photoName)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "fork.knife")
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(.tertiarySystemFill))
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(.rect(cornerRadius: 14, style: .continuous))
+        .accessibilityHidden(true)
     }
 }

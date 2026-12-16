@@ -150,7 +150,7 @@ struct MacroRing: View {
     let size: CGFloat
 
     var body: some View {
-        let line = size * 0.1
+        let line = size * 0.08
         ZStack {
             Circle()
                 .stroke(Color.primary.opacity(0.08), lineWidth: line)
