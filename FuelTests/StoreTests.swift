@@ -22,6 +22,15 @@ struct StoreTests {
         #expect(Stores.normalized("   ") == nil)
     }
 
+    @Test func mostUsedCountsPurchases() {
+        let items = [item("1", price: 1, store: "Aldi", daysAgo: 0), item("2", price: 1, store: "Walmart", daysAgo: 1),
+                     item("3", price: 1, store: "Walmart", daysAgo: 2), item("4", price: 1, store: nil, daysAgo: 3)]
+        #expect(Stores.mostUsed(in: items) == "Walmart")
+        #expect(Stores.mostUsed(in: [item("1", price: 1, store: nil, daysAgo: 0)]) == nil)
+        // A tie goes to the store used most recently.
+        #expect(Stores.mostUsed(in: Array(items.prefix(2))) == "Aldi")
+    }
+
     @Test func lastUsedSkipsItemsWithoutAStore() {
         let items = [item("1", price: 1, store: nil, daysAgo: 0), item("1", price: 1, store: "Aldi", daysAgo: 2), item("1", price: 1, store: "Kroger", daysAgo: 5)]
         #expect(Stores.lastUsed(in: items) == "Aldi")

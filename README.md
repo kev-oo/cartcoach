@@ -6,7 +6,7 @@ Hit your protein goals on a student budget. CartCoach tracks **protein, calories
 
 ## What it does today (v0.2)
 
-- **Start from Home**: a greeting and three choices for today: go shopping (scan), see your best buys, or add a product from its label when there's no barcode.
+- **Start from Home**: a greeting and the choices for today: go shopping (scan), see your best buys, add a product from its label when there's no barcode, or plan your week.
 - **Scan a barcode** with the iPhone camera, or type it in.
 - **Look it up** in [Open Food Facts](https://world.openfoodfacts.org), a free food database.
 - **See the value**: grams of protein per dollar, an A–F grade, the cost of 30 g of protein (about a meal), and the share of calories from protein.
@@ -15,6 +15,7 @@ Hit your protein goals on a student budget. CartCoach tracks **protein, calories
 - **Remembers what you entered**: scan something you've bought before and your last price and label numbers fill in, so a repeat purchase is one tap.
 - **"Bought it"** saves the item to the **Pantry**, which ranks everything by protein per dollar and suggests better buys on the product screen.
 - **Pick the store** with one tap (your last store is already selected, and you can add your own). Buy the same product at two stores and the product screen shows your latest price at each, like "$0.30 cheaper at Aldi than Walmart".
+- **Plan my week**: drag a weekly budget and tap Make my plan. The app picks 7 days of simple high-protein meals that fit the budget, with a shopping list in whole packages, grouped by aisle. Swap any meal for one that still fits, tick items off as you shop, and set your own prices when they differ from the typical NRV ones. When the budget is too low for your protein goal, the plan says what budget would reach it. Planning runs on the phone in under a second.
 
 ## Run it
 
@@ -44,10 +45,12 @@ Fuel/
 │  ├─ Home/        HomeScreen (greeting, today's choices, this week), Greeting, best buy, WeekSummary
 │  ├─ Scan/        ScanScreen, ScanModel (state), BarcodeScannerView (camera), Viewfinder
 │  ├─ Product/     ProductScreen, LabelDraft (the editable label numbers), LabelPhotoModel, CameraPicker, StorePicker
+│  ├─ Planner/     PlannerScreen (the Plan tab), setup, week, swap, goals, shopping list and prices screens, SavedPlan and PriceOverride (SwiftData)
+│  │  └─ Logic/    Ingredients and meals, PriceBook, WeekPlan, ShoppingList, MealPlanner (the search), PlanText
 │  └─ Pantry/      PantryScreen, PantryRow
 ├─ DesignSystem/   Brand colors, button styles and motion, grade colors and badge, number formatting
 └─ Support/        Preview data and sample barcodes
-FuelTests/         66 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading, home, stores
+FuelTests/         107 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading, home, stores, meal planner
 └─ Fixtures/       A nutrition label and a shelf tag, read end to end by real Vision
 Design/            App icon sources (SVG: light, dark, tinted) and svg2png.swift to re-export them
 ```
@@ -68,6 +71,7 @@ Decisions worth knowing:
 - **Barcodes are cleaned before any lookup.** UPC-A, UPC-E and EAN codes are normalized and check-digit validated, so typos never hit the network.
 - **Saved data is copied, not re-fetched.** Pantry items keep the user's corrected numbers and work offline.
 - **Photo reading is text in, numbers out.** `VisionTextReader` turns a photo into rows of text; the parsers are plain functions tested on real OCR output (split rows, a zero read as the letter O, footnotes that mention calories and protein).
+- **The planner tries thousands of weeks.** Half are drawn from small menus, since weeks that share ingredients waste fewer packages. The best few are improved one swap at a time. The budget is a hard limit, then protein, calories, variety and spend, in that order. Meals and typical prices are built in, so it works offline.
 - **Price tags get several looks.** Vision often skips the big price on a shelf tag and reads raised cents oddly ("$297", "$2°"). If the whole photo shows no clear price, the app reads five zoomed-in parts and they vote: prices with cents beat whole dollars, then the most votes, then the tallest text.
 
 ## Roadmap
@@ -76,8 +80,8 @@ Decisions worth knowing:
 |---|---|
 | Done | Read the Nutrition Facts panel and shelf price tag from a photo, remember past entries |
 | Done | Home tab; pick the store when you buy, and compare prices across stores |
-| Next | Budget meal planner: set a weekly budget with a slider, get meals that hit your protein |
-| | Today screen: protein, calories and dollars rings, daily goals, streak |
+| Done | Budget meal planner in its own Plan tab: weekly budget slider, meals that hit your protein, shopping list |
+| Next | 2.0 layout: Today, Shop, Plan and Insights tabs, a 30-second setup, the Today ring |
 | | Snap a meal: AI estimates the macros; pantry items price home meals automatically |
 | | Home-screen widget: protein left today, dollars left this week |
 | | TestFlight beta with 10–20 testers |

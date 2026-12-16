@@ -52,4 +52,41 @@ struct PlannerStoreTests {
         #expect(all.count == 1)
         #expect(all.first?.budget == 55)
     }
+
+    @Test func swapKeepsChecksStillOnTheList() {
+        let saved = SavedPlan(plan: samplePlan(), budget: 60, seed: 1)
+        saved.checked = ["eggs", "canned-tuna"]
+        // Tuna pasta is the only meal with tuna; swap every lunch away from it.
+        var plan = samplePlan(lunch: "chicken-rice-bowl")
+        plan.set("chicken-rice-bowl", day: 0, slot: .lunch)
+        saved.replacePlan(plan)
+        #expect(saved.plan == plan)
+        #expect(saved.checked == ["eggs"])
+    }
+
+    @Test func savingAResultKeepsTheGoalNote() throws {
+        let result = MealPlanner().make(budget: 55, goals: PlanGoals(proteinPerDay: 180), prices: PriceBook(), seed: 1)
+        let saved = SavedPlan.save(result, budget: 55, seed: 1, in: container.mainContext)
+        #expect(saved.budgetForGoal == result.budgetForGoal)
+        #expect(saved.goalReachable == result.goalReachable)
+        #expect(saved.budgetForGoal != nil)
+        #expect(saved.plannedTotal == result.totals.listTotal)
+    }
+
+    @Test func setPriceAddsChangesAndRemoves() throws {
+        let context = container.mainContext
+        PriceOverride.set(2.50, for: "eggs", in: context)
+        PriceOverride.set(2.75, for: "eggs", in: context)
+        var all = try context.fetch(FetchDescriptor<PriceOverride>())
+        #expect(all.count == 1)
+        #expect(all.first?.price == 2.75)
+
+        PriceOverride.set(0, for: "eggs", in: context)       // ignored
+        PriceOverride.set(-3, for: "eggs", in: context)      // ignored
+        all = try context.fetch(FetchDescriptor<PriceOverride>())
+        #expect(all.first?.price == 2.75)
+
+        PriceOverride.set(nil, for: "eggs", in: context)     // back to typical
+        #expect(try context.fetch(FetchDescriptor<PriceOverride>()).isEmpty)
+    }
 }

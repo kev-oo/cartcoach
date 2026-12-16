@@ -6,6 +6,8 @@ import SwiftUI
 struct HomeScreen: View {
     @Binding var selection: AppTab
     @Query private var pantry: [PantryItem]
+    @Query(sort: \SavedPlan.createdAt, order: .reverse) private var savedPlans: [SavedPlan]
+    @Query private var overrides: [PriceOverride]
     @Environment(\.scenePhase) private var scenePhase
     @State private var now = Date.now
     @State private var addingFromLabel = false
@@ -25,6 +27,8 @@ struct HomeScreen: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .entrance(appeared, order: 2)
+                    planTile
+                        .entrance(appeared, order: 2)
                     WeekCard(week: WeekSummary.lastSevenDays(pantry, now: now))
                         .entrance(appeared, order: 3)
                 }
@@ -159,6 +163,40 @@ struct HomeScreen: View {
         .buttonStyle(PressableStyle())
     }
 
+    private var planTile: some View {
+        Button {
+            selection = .plan
+        } label: {
+            HStack(spacing: 12) {
+                TileIcon(systemImage: "calendar")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Plan my week")
+                        .font(.body.weight(.medium))
+                    Text(planSummary)
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.tertiary)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20, style: .continuous))
+            .contentShape(.rect)
+        }
+        .buttonStyle(PressableStyle())
+    }
+
+    /// "This week's plan · $38.20 · 152 g a day", or an invitation when there's no plan.
+    private var planSummary: String {
+        guard let plan = savedPlans.first?.plan else { return "Pick a budget, get a week of meals" }
+        let totals = ShoppingList.totals(for: plan, prices: PriceBook(overrides))
+        return "This week's plan · \(Format.money(totals.listTotal)) · \(Format.wholeNumber(totals.proteinPerDay)) g a day"
+    }
+
     private var addFromLabelTile: some View {
         Button {
             addingFromLabel = true
@@ -177,9 +215,9 @@ struct HomeScreen: View {
     }
 }
 
-/// The tabs, so Home can switch to Scan or Pantry.
+/// The tabs, so Home can switch to the others.
 enum AppTab: Hashable {
-    case home, scan, pantry
+    case home, scan, plan, pantry
 }
 
 // MARK: - Pieces

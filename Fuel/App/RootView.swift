@@ -12,6 +12,9 @@ struct RootView: View {
             Tab("Scan", systemImage: "barcode.viewfinder", value: .scan) {
                 ScanScreen()
             }
+            Tab("Plan", systemImage: "calendar", value: .plan) {
+                PlannerScreen()
+            }
             Tab("Pantry", systemImage: "cart", value: .pantry) {
                 PantryScreen()
             }

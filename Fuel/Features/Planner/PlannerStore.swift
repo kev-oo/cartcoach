@@ -10,6 +10,11 @@ final class SavedPlan {
     var createdAt: Date
     /// Ingredient ids ticked off on the shopping list.
     var checked: [String]
+    /// From the planner: the budget that reaches the protein goal, when this one doesn't.
+    var budgetForGoal: Double?
+    var goalReachable: Bool = true
+    /// What the list cost when the plan was made. Above the budget means no week fit it.
+    var plannedTotal: Double = 0
 
     init(plan: WeekPlan, budget: Double, seed: UInt64, createdAt: Date = .now) {
         planData = (try? JSONEncoder().encode(plan)) ?? Data()
@@ -25,12 +30,30 @@ final class SavedPlan {
         return plan
     }
 
+    /// Swaps in an edited plan. Checkmarks stay on ingredients that are still on the list.
+    func replacePlan(_ plan: WeekPlan) {
+        planData = (try? JSONEncoder().encode(plan)) ?? planData
+        let stillListed = Set(ShoppingList.amounts(for: plan).keys)
+        checked = checked.filter(stillListed.contains)
+    }
+
     /// Saves a new plan and deletes every older one.
     @discardableResult
     static func save(_ plan: WeekPlan, budget: Double, seed: UInt64, in context: ModelContext) -> SavedPlan {
         try? context.delete(model: SavedPlan.self)
         let saved = SavedPlan(plan: plan, budget: budget, seed: seed)
         context.insert(saved)
+        try? context.save()
+        return saved
+    }
+
+    /// Saves a planner result, with its note about the protein goal.
+    @discardableResult
+    static func save(_ result: PlanResult, budget: Double, seed: UInt64, in context: ModelContext) -> SavedPlan {
+        let saved = save(result.plan, budget: budget, seed: seed, in: context)
+        saved.budgetForGoal = result.budgetForGoal
+        saved.goalReachable = result.goalReachable
+        saved.plannedTotal = result.totals.listTotal
         try? context.save()
         return saved
     }
@@ -45,6 +68,24 @@ final class PriceOverride {
     init(ingredientID: String, price: Double) {
         self.ingredientID = ingredientID
         self.price = price
+    }
+
+    /// Sets the user's price for an ingredient, or goes back to the typical price with `nil`.
+    /// Prices that aren't valid (zero, negative, $1,000 or more) are ignored.
+    static func set(_ price: Double?, for ingredientID: String, in context: ModelContext) {
+        let existing = (try? context.fetch(FetchDescriptor<PriceOverride>(predicate: #Predicate { $0.ingredientID == ingredientID }))) ?? []
+        guard let price else {
+            existing.forEach(context.delete)
+            try? context.save()
+            return
+        }
+        guard PriceBook.isValidOverride(price) else { return }
+        if let override = existing.first {
+            override.price = price
+        } else {
+            context.insert(PriceOverride(ingredientID: ingredientID, price: price))
+        }
+        try? context.save()
     }
 }
 

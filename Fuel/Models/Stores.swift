@@ -22,6 +22,18 @@ enum Stores {
             .store
     }
 
+    /// The store with the most purchases. A tie goes to the one used most recently.
+    @MainActor
+    static func mostUsed(in items: [PantryItem]) -> String? {
+        var counts: [String: (count: Int, last: Date)] = [:]
+        for item in items {
+            guard let store = item.store else { continue }
+            let seen = counts[store]
+            counts[store] = ((seen?.count ?? 0) + 1, max(seen?.last ?? .distantPast, item.boughtAt))
+        }
+        return counts.max { ($0.value.count, $0.value.last) < ($1.value.count, $1.value.last) }?.key
+    }
+
     /// The built-in stores, then any the user added, alphabetically.
     @MainActor
     static func choices(from items: [PantryItem]) -> [String] {
