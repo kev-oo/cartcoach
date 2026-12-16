@@ -4,35 +4,59 @@ import SwiftUI
 struct ScanScreen: View {
     @State private var model: ScanModel
     @State private var typedBarcode = ""
+    @State private var appeared = false
     @FocusState private var isTyping: Bool
 
     init(lookup: any FoodLookup = OpenFoodFactsClient()) {
         _model = State(initialValue: ScanModel(lookup: lookup))
     }
 
+    /// The camera reads barcodes only while nothing else is going on.
+    private var cameraIsActive: Bool {
+        model.product == nil && !model.isSearching && !isTyping
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    cameraPanel
+                VStack(alignment: .leading, spacing: 28) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("See how much protein each dollar buys")
+                            .foregroundStyle(.secondary)
+                            .entrance(appeared, order: 0)
+                        cameraPanel
+                            .entrance(appeared, order: 1)
+                    }
                     if case .failed(let error, let barcode) = model.status {
                         ErrorCallout(error: error, barcode: barcode, model: model)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                     typeBarcodeSection
+                        .entrance(appeared, order: 2)
                     #if DEBUG
                     sampleSection
+                        .entrance(appeared, order: 3)
                     #endif
                     Text("Nutrition data from Open Food Facts")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
+                        .entrance(appeared, order: 4)
                 }
-                .padding(20)
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
+                .animation(Motion.enter, value: model.status)
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Scan")
             .navigationDestination(item: $model.product) { product in
                 ProductScreen(product: product)
+            }
+            .onAppear { appeared = true }
+            // A light tap when a barcode is read or typed, a warning when the lookup fails.
+            .sensoryFeedback(.impact(weight: .light), trigger: model.isSearching) { _, searching in searching }
+            .sensoryFeedback(.warning, trigger: model.status) { _, status in
+                if case .failed = status { true } else { false }
             }
         }
     }
@@ -40,33 +64,27 @@ struct ScanScreen: View {
     // MARK: Camera
 
     private var cameraPanel: some View {
-        ZStack(alignment: .bottom) {
+        ZStack {
+            Brand.forest
             if BarcodeScannerView.isAvailable {
-                BarcodeScannerView(isActive: model.product == nil && !model.isSearching && !isTyping) { payload, isUPCE in
+                BarcodeScannerView(isActive: cameraIsActive) { payload, isUPCE in
                     Task { await model.scanned(payload, isUPCE: isUPCE) }
                 }
+                ViewfinderFrame(isLive: cameraIsActive)
+                    .frame(width: 248, height: 144)
             } else {
                 CameraUnavailableView(isSupported: BarcodeScannerView.isSupported)
-                    // Fill the panel so the "Looking up" pill sits at its bottom edge, not over this text.
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-
-            if case .searching(let barcode) = model.status {
-                Label {
-                    Text("Looking up \(barcode)…")
-                } icon: {
-                    ProgressView()
-                }
-                .font(.subheadline)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(.regularMaterial, in: .capsule)
-                .padding(.bottom, 16)
             }
         }
         .frame(height: 320)
         .frame(maxWidth: .infinity)
-        .background(Color(.secondarySystemBackground))
+        .overlay(alignment: .bottom) {
+            if case .searching(let barcode) = model.status {
+                LookingUpPill(barcode: barcode)
+                    .padding(.bottom, 16)
+                    .transition(.opacity.combined(with: .offset(y: 8)))
+            }
+        }
         .clipShape(.rect(cornerRadius: 20))
     }
 
@@ -79,9 +97,11 @@ struct ScanScreen: View {
     private var typeBarcodeSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Or type the barcode")
-                .font(.headline)
+                .font(.body.weight(.medium))
             HStack(spacing: 12) {
-                TextField("Numbers under the bars", text: $typedBarcode)
+                TextField("Barcode number", text: $typedBarcode)
+                    // Even-width digits, so a long code lines up like the one printed on the package.
+                    .font(.body.monospacedDigit())
                     .keyboardType(.numberPad)
                     .focused($isTyping)
                     .padding(.horizontal, 16)
@@ -91,8 +111,7 @@ struct ScanScreen: View {
                     isTyping = false
                     Task { await model.lookUp(typedBarcode) }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(!canLookUpTyped)
             }
         }
@@ -103,22 +122,25 @@ struct ScanScreen: View {
     #if DEBUG
     private var sampleSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Try a sample")
-                .font(.headline)
-            Text("Real products, for testing without a camera.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Try a sample")
+                    .font(.body.weight(.medium))
+                Text("Real products, for testing without a camera")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(SampleBarcode.all) { sample in
                         Button(sample.name) {
                             Task { await model.lookUp(sample.barcode) }
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(QuietButtonStyle())
                         .disabled(model.isSearching)
                     }
                 }
             }
+            .scrollClipDisabled()
         }
     }
     #endif
@@ -126,29 +148,57 @@ struct ScanScreen: View {
 
 // MARK: - Pieces
 
-/// Shown instead of the camera in the simulator, or when camera access is off.
+/// Fills the forest panel in the simulator, or when camera access is off:
+/// a drawn barcode inside the gold corners, and what to do instead.
 private struct CameraUnavailableView: View {
     let isSupported: Bool
 
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "barcode.viewfinder")
-                .font(.system(size: 48))
-                .foregroundStyle(.secondary)
-            if isSupported {
-                Text("Allow camera access to scan barcodes.")
-                    .multilineTextAlignment(.center)
-                if let settings = URL(string: UIApplication.openSettingsURLString) {
-                    Link("Open Settings", destination: settings)
-                        .buttonStyle(.bordered)
-                }
-            } else {
-                Text("Scanning needs an iPhone camera.\nType a barcode below instead.")
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+        VStack(spacing: 24) {
+            ZStack {
+                BarcodeArt(digits: "0 689544 083016")
+                    .frame(width: 176, height: 96)
+                ViewfinderFrame(isLive: false)
+                    .frame(width: 248, height: 144)
             }
+            VStack(spacing: 12) {
+                Text(isSupported
+                     ? "Allow camera access to scan barcodes"
+                     : "Scanning needs an iPhone camera.\nType a barcode below instead.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Brand.cream.opacity(0.8))
+                if isSupported, let settings = URL(string: UIApplication.openSettingsURLString) {
+                    Link("Open Settings", destination: settings)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Brand.forest)
+                        .padding(.horizontal, 16)
+                        .frame(height: 36)
+                        .background(Brand.cream, in: .rect(cornerRadius: 10))
+                }
+            }
+            .padding(.horizontal, 24)
         }
-        .padding(24)
+    }
+}
+
+/// "Looking up 0 689544 083016" over the bottom of the panel while a lookup runs.
+private struct LookingUpPill: View {
+    let barcode: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+            Text("Looking up")
+            Text(barcode)
+                .monospaced()
+                .foregroundStyle(.secondary)
+        }
+        .font(.subheadline)
+        .padding(.horizontal, 16)
+        .frame(height: 40)
+        .background(.regularMaterial, in: .capsule)
     }
 }
 
@@ -178,12 +228,12 @@ private struct ErrorCallout: View {
                 Button("Add it from the label") {
                     model.enterFromLabel(barcode: barcode)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(QuietButtonStyle())
             case .offline, .unavailable:
                 Button("Try again") {
                     Task { await model.lookUp(barcode) }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(QuietButtonStyle())
             case .invalidBarcode:
                 EmptyView()
             }
