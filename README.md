@@ -16,6 +16,7 @@ Hit your protein goals on a student budget. CartCoach tracks **protein, calories
 - **"Bought it"** saves the item to the **Pantry**, which ranks everything by protein per dollar and suggests better buys on the product screen.
 - **Pick the store** with one tap (your last store is already selected, and you can add your own). Buy the same product at two stores and the product screen shows your latest price at each, like "$0.30 cheaper at Aldi than Walmart".
 - **Plan my week**: drag a weekly budget and tap Make my plan. The app picks 7 days of simple high-protein meals that fit the budget, with a shopping list in whole packages, grouped by aisle. Swap any meal for one that still fits, tick items off as you shop, and set your own prices when they differ from the typical NRV ones. When the budget is too low for your protein goal, the plan says what budget would reach it. Planning runs on the phone in under a second.
+- **Recipe pages**: tap a planned meal for its photo, time, cost at your prices, calories, protein, carbs and fat, ingredients and steps. **Start cooking** shows one step at a time in large text, keeps the screen on, and runs timers that keep going while you move between steps.
 
 ## Run it
 
@@ -45,12 +46,12 @@ Fuel/
 │  ├─ Home/        HomeScreen (greeting, today's choices, this week), Greeting, best buy, WeekSummary
 │  ├─ Scan/        ScanScreen, ScanModel (state), BarcodeScannerView (camera), Viewfinder
 │  ├─ Product/     ProductScreen, LabelDraft (the editable label numbers), LabelPhotoModel, CameraPicker, StorePicker
-│  ├─ Planner/     PlannerScreen (the Plan tab), setup, week, swap, goals, shopping list and prices screens, SavedPlan and PriceOverride (SwiftData)
-│  │  └─ Logic/    Ingredients and meals, PriceBook, WeekPlan, ShoppingList, MealPlanner (the search), PlanText
+│  ├─ Planner/     PlannerScreen (the Plan tab), setup, week, recipe, cooking, swap, goals, shopping list and prices screens, SavedPlan and PriceOverride (SwiftData)
+│  │  └─ Logic/    Ingredients and meals, recipes, PriceBook, WeekPlan, ShoppingList, MealPlanner (the search), PlanText, RecipeFacts
 │  └─ Pantry/      PantryScreen, PantryRow
 ├─ DesignSystem/   Brand colors, button styles and motion, grade colors and badge, number formatting
 └─ Support/        Preview data and sample barcodes
-FuelTests/         107 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading, home, stores, meal planner
+FuelTests/         116 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading, home, stores, meal planner, recipes
 └─ Fixtures/       A nutrition label and a shelf tag, read end to end by real Vision
 Design/            App icon sources (SVG: light, dark, tinted) and svg2png.swift to re-export them
 ```
@@ -81,7 +82,8 @@ Decisions worth knowing:
 | Done | Read the Nutrition Facts panel and shelf price tag from a photo, remember past entries |
 | Done | Home tab; pick the store when you buy, and compare prices across stores |
 | Done | Budget meal planner in its own Plan tab: weekly budget slider, meals that hit your protein, shopping list |
-| Next | 2.0 layout: Today, Shop, Plan and Insights tabs, a 30-second setup, the Today ring |
+| Done | Recipe pages with photos, macros, steps and a step-by-step cooking mode |
+| Next | 2.0 layout: Today, Shop, Plan and Insights tabs, a 30-second setup with food likes and dislikes, the Today ring |
 | | Snap a meal: AI estimates the macros; pantry items price home meals automatically |
 | | Home-screen widget: protein left today, dollars left this week |
 | | TestFlight beta with 10–20 testers |
@@ -90,3 +92,5 @@ Decisions worth knowing:
 ## Credits
 
 Nutrition data from [Open Food Facts](https://world.openfoodfacts.org), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The app credits it wherever its data appears.
+
+Meal photos are free photos from [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license). Each recipe page names its photographer; the full list with links is in `Design/meal-photos.json`.

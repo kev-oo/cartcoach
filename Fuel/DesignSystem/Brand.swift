@@ -56,6 +56,23 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
+/// The second action next to a primary button: same size, quiet fill.
+struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.medium))
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 20)
+            .frame(height: 48)
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+            .opacity(isEnabled ? 1 : 0.4)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(Motion.feedback, value: configuration.isPressed)
+    }
+}
+
 // MARK: - Entrance
 
 extension View {

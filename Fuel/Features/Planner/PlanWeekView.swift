@@ -10,7 +10,6 @@ struct PlanWeekView: View {
     let onNewPlan: () -> Void
 
     @State private var day = PlanText.dayIndex(of: .now)
-    @State private var swapping: SwapTarget?
     @State private var appeared = false
 
     private var totals: PlanTotals { ShoppingList.totals(for: plan, prices: prices) }
@@ -50,9 +49,6 @@ struct PlanWeekView: View {
             .padding(.bottom, 32)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $swapping) { target in
-            SwapSheet(saved: saved, plan: plan, target: target, prices: prices, goals: goals)
-        }
         .onAppear { appeared = true }
     }
 
@@ -142,13 +138,13 @@ struct PlanWeekView: View {
             ForEach(Array(MealSlot.allCases.enumerated()), id: \.element) { position, slot in
                 if position > 0 { Divider().padding(.leading, 16) }
                 if let meal = plan.meal(day: day, slot: slot) {
-                    Button {
-                        swapping = SwapTarget(day: day, slot: slot)
+                    NavigationLink {
+                        RecipeScreen(saved: saved, target: SwapTarget(day: day, slot: slot), prices: prices, goals: goals)
                     } label: {
                         MealRow(slot: slot, meal: meal, cost: meal.cost(with: prices))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint("Swap this meal")
+                    .accessibilityHint("Opens the recipe")
                 }
             }
         }
@@ -156,7 +152,7 @@ struct PlanWeekView: View {
     }
 }
 
-/// Which meal is being swapped.
+/// One meal slot of the week: which day, which meal.
 struct SwapTarget: Identifiable, Hashable {
     let day: Int
     let slot: MealSlot
@@ -186,7 +182,7 @@ struct MealRow: View {
                     .padding(.top, 2)
             }
             Spacer(minLength: 0)
-            Image(systemName: "arrow.triangle.2.circlepath")
+            Image(systemName: "chevron.right")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.tertiary)
                 .padding(.top, 2)
