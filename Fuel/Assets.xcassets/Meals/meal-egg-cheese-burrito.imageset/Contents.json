@@ -1,0 +1,6 @@
+{
+  "images" : [
+    { "filename" : "meal-egg-cheese-burrito.jpg", "idiom" : "universal" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}
