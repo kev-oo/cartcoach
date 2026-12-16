@@ -21,7 +21,7 @@ struct PlanSetupView: View {
                 }
                 .entrance(appeared, order: 0)
 
-                budgetCard
+                BudgetCard(budget: $budget)
                     .entrance(appeared, order: 1)
 
                 goalsRow
@@ -47,7 +47,34 @@ struct PlanSetupView: View {
         .onAppear { appeared = true }
     }
 
-    private var budgetCard: some View {
+    private var goalsRow: some View {
+        Button(action: onEditGoals) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Goals")
+                        .font(.body.weight(.medium))
+                    Text("\(Format.wholeNumber(goals.proteinPerDay)) g protein · \(Format.wholeNumber(goals.caloriesLow))–\(Format.wholeNumber(goals.caloriesHigh)) cal a day")
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(16)
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16, style: .continuous))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The weekly budget: a big amount and a slider from $20 to $100 in whole dollars.
+struct BudgetCard: View {
+    @Binding var budget: Double
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Weekly budget")
                 .font(.body.weight(.medium))
@@ -72,27 +99,5 @@ struct PlanSetupView: View {
         }
         .padding(20)
         .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20, style: .continuous))
-    }
-
-    private var goalsRow: some View {
-        Button(action: onEditGoals) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Goals")
-                        .font(.body.weight(.medium))
-                    Text("\(Format.wholeNumber(goals.proteinPerDay)) g protein · \(Format.wholeNumber(goals.caloriesLow))–\(Format.wholeNumber(goals.caloriesHigh)) cal a day")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(16)
-            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16, style: .continuous))
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
     }
 }

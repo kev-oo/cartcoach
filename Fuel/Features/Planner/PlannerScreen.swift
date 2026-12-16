@@ -52,12 +52,8 @@ struct PlannerScreen: View {
         guard !isPlanning else { return }
         isPlanning = true
         let budget = budget, goals = goals, prices = PriceBook(overrides), foods = FoodPrefs(stored: foods)
-        let seed = UInt64.random(in: .min ... .max)
         Task {
-            let result = await Task.detached(priority: .userInitiated) {
-                MealPlanner().make(budget: budget, goals: goals, prices: prices, foods: foods, seed: seed)
-            }.value
-            SavedPlan.save(result, budget: budget, seed: seed, in: context)
+            await PlanMaking.makeAndSave(budget: budget, goals: goals, prices: prices, foods: foods, in: context)
             withAnimation(Motion.enter) {
                 isPlanning = false
                 makingNewPlan = false

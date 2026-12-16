@@ -96,3 +96,14 @@ At 170 lb, Build muscle gives 150 g and 2,700 calories, matching the 2.0 mockup.
 - Card size, tilt while dragging, and the exact swipe threshold.
 - The exact size of the likes tie-breaker, within the rule above.
 - Which stock photo fits each food, for Kevin's approval.
+
+## Look (added Dec 16, 2026)
+
+Kevin shared screenshots of a calorie app's onboarding as the look to follow. The setup takes its form from them, not its branding or claims:
+
+- A welcome screen first: three meal photos fanned out, one with its real protein and cost, the line "Hit your protein on a grocery budget" and a Get started pill.
+- One question per screen: a round back button beside a thin progress bar, a large heading with a gray line under it, bordered cards with an icon in a soft circle and a radio, and a dark pill Continue pinned to the bottom (gray until it can be used). Skip sits under it as a plain word.
+- Weight and budget are picked on a sideways ruler under a big readout. The goal and the weight get separate screens, followed by a "Your daily aim" screen with the protein and calories.
+- The summary is a card of checked rows. Build my week opens a screen that counts to 100% and ticks off what the planner does, then opens the Plan tab.
+- The setup uses the system font and near-black buttons, like the screenshots; the rest of the app keeps its rounded font and forest buttons. The building bar is forest.
+- No exclamation marks, no sign-in, no claims the app can't back up.
