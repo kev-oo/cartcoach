@@ -1,7 +1,7 @@
 import Foundation
 
 /// How numbers read everywhere in the app, so every screen shows them the same way.
-enum Format {
+nonisolated enum Format {
     /// "$4.29"
     static func money(_ amount: Double) -> String {
         amount.formatted(.currency(code: "USD"))
