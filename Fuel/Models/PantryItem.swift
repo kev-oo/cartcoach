@@ -1,0 +1,41 @@
+import Foundation
+import SwiftData
+
+/// Something the user bought, with the price they paid.
+///
+/// Stored on the phone with SwiftData. The nutrition numbers are copied in
+/// (not looked up again) so the pantry works offline and keeps the user's
+/// corrections from the label.
+@Model
+final class PantryItem {
+    var barcode: String
+    var name: String
+    var brand: String?
+    var imageURL: URL?
+    var price: Double
+    var proteinPerServing: Double
+    var servingsPerPackage: Double
+    var caloriesPerServing: Double?
+    var boughtAt: Date
+
+    init(product: FoodProduct, value: ProteinValue, boughtAt: Date = .now) {
+        barcode = product.barcode
+        name = product.name
+        brand = product.brand
+        imageURL = product.imageURL
+        price = value.price
+        proteinPerServing = value.proteinPerServing
+        servingsPerPackage = value.servingsPerPackage
+        caloriesPerServing = value.caloriesPerServing
+        self.boughtAt = boughtAt
+    }
+
+    var value: ProteinValue {
+        ProteinValue(
+            price: price,
+            proteinPerServing: proteinPerServing,
+            servingsPerPackage: servingsPerPackage,
+            caloriesPerServing: caloriesPerServing
+        )
+    }
+}

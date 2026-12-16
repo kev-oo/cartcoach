@@ -1,0 +1,68 @@
+# Fuel
+
+Hit your protein goals on a student budget. Fuel tracks **protein, calories and dollars together**, starting at the grocery shelf.
+
+> Working name. Check the App Store for conflicts before launch.
+
+## What it does today (v0.1)
+
+- **Scan a barcode** with the iPhone camera, or type it in.
+- **Look it up** in [Open Food Facts](https://world.openfoodfacts.org), a free food database.
+- **See the value**: grams of protein per dollar, an A–F grade, the cost of 30 g of protein (about a meal), and the share of calories from protein.
+- **Fix the label numbers**: the database is crowd-sourced and often missing "servings per container", so every number can be corrected from the package. Products that aren't in the database can be entered by hand.
+- **"Bought it"** saves the item to the **Pantry**, which ranks everything by protein per dollar and suggests better buys on the product screen.
+
+## Run it
+
+Requirements: a Mac with Xcode 27 or newer. The project has no outside packages.
+
+1. Open `Fuel.xcodeproj` in Xcode.
+2. Pick an iPhone simulator and press **Run** (⌘R). The simulator has no camera, so use **Try a sample** or type a barcode.
+3. To scan for real, plug in your iPhone, choose it as the run destination, and in **Signing & Capabilities** pick your Apple ID as the team. Without a paid developer account, the app stays installed for 7 days at a time.
+
+Run the tests with ⌘U, or from Terminal:
+
+```bash
+xcodebuild test -project Fuel.xcodeproj -scheme Fuel -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+## How it's built
+
+SwiftUI, SwiftData, VisionKit, Swift Testing. iOS 18+, Swift 6 language mode, main-actor by default.
+
+```
+Fuel/
+├─ App/            Entry point and tabs
+├─ Models/         ProteinValue (the math), ValueGrade, FoodProduct, PantryItem (SwiftData)
+├─ Services/       Barcode cleanup, FoodLookup protocol, Open Food Facts client and parser
+├─ Features/
+│  ├─ Scan/        ScanScreen, ScanModel (state), BarcodeScannerView (camera)
+│  ├─ Product/     ProductScreen, LabelDraft (the editable label numbers)
+│  └─ Pantry/      PantryScreen, PantryRow
+├─ DesignSystem/   Grade colors and badge, number formatting
+└─ Support/        Preview data and sample barcodes
+FuelTests/         29 unit tests: math, grades, barcodes, parsing, label form, scan flow
+```
+
+Decisions worth knowing:
+
+- **The math has no UI.** `ProteinValue` and `ValueGrade` are plain structs, so they're fully tested and reusable on future screens.
+- **The food source is swappable.** Screens talk to the `FoodLookup` protocol, not Open Food Facts directly. Tests and previews use a stand-in, and another source (like Kroger's product API) can be added later.
+- **Network and parsing are separate.** `OpenFoodFactsParser` is tested with saved JSON, including messy real-world data (numbers as text, per-100 g values only, missing fields).
+- **Barcodes are cleaned before any lookup.** UPC-A, UPC-E and EAN codes are normalized and check-digit validated, so typos never hit the network.
+- **Saved data is copied, not re-fetched.** Pantry items keep the user's corrected numbers and work offline.
+
+## Roadmap
+
+| Step | Feature |
+|---|---|
+| Next | Read the shelf price tag with the camera (VisionKit text recognition) |
+| | Today screen: protein, calories and dollars rings, daily goals, streak |
+| | Snap a meal: AI estimates the macros; pantry items price home meals automatically |
+| | Home-screen widget: protein left today, dollars left this week |
+| | TestFlight beta with 10–20 testers |
+| Later | Budget meal-prep planner, menu scanning, Apple Health |
+
+## Credits
+
+Nutrition data from [Open Food Facts](https://world.openfoodfacts.org), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The app credits it wherever its data appears.
