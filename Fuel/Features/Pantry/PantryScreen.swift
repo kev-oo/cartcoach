@@ -8,7 +8,7 @@ struct PantryScreen: View {
 
     /// Best value first; items without a value sink to the bottom.
     private var ranked: [PantryItem] {
-        items.sorted { ($0.value.gramsPerDollar ?? 0) > ($1.value.gramsPerDollar ?? 0) }
+        PantryItem.ranked(items)
     }
 
     var body: some View {

@@ -1,13 +1,18 @@
 import SwiftUI
 
-/// The app's two tabs. New areas (Today, History) get added here as they're built.
+/// The app's tabs. Home opens first and can switch to the others.
 struct RootView: View {
+    @State private var selection: AppTab = .home
+
     var body: some View {
-        TabView {
-            Tab("Scan", systemImage: "barcode.viewfinder") {
+        TabView(selection: $selection) {
+            Tab("Home", systemImage: "house", value: .home) {
+                HomeScreen(selection: $selection)
+            }
+            Tab("Scan", systemImage: "barcode.viewfinder", value: .scan) {
                 ScanScreen()
             }
-            Tab("Pantry", systemImage: "cart") {
+            Tab("Pantry", systemImage: "cart", value: .pantry) {
                 PantryScreen()
             }
         }

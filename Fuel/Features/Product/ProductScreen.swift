@@ -159,12 +159,14 @@ struct ProductScreen: View {
         .background(.bar)
     }
 
-    /// Up to three things already in the pantry that beat this product, one per barcode.
+    /// Up to three things already in the pantry that beat this product, one per product.
     private var betterBuys: [PantryItem] {
         guard let current = draft.value?.gramsPerDollar else { return [] }
-        var seen: Set<String> = [product.barcode]
+        // Products added without a barcode are told apart by name.
+        func key(barcode: String, name: String) -> String { barcode.isEmpty ? "name:\(name)" : barcode }
+        var seen: Set<String> = [key(barcode: product.barcode, name: draft.trimmedName)]
         return pantry
-            .filter { seen.insert($0.barcode).inserted }
+            .filter { seen.insert(key(barcode: $0.barcode, name: $0.name)).inserted }
             .filter { ($0.value.gramsPerDollar ?? 0) > current }
             .sorted { ($0.value.gramsPerDollar ?? 0) > ($1.value.gramsPerDollar ?? 0) }
             .prefix(3)
@@ -179,7 +181,8 @@ struct ProductScreen: View {
         guard !didPrefill else { return }
         didPrefill = true
 
-        if let last = pantry.first(where: { $0.barcode == product.barcode }) {
+        // Products without a barcode have nothing to match on.
+        if !product.barcode.isEmpty, let last = pantry.first(where: { $0.barcode == product.barcode }) {
             draft.fill(from: last.reading)
             if draft.trimmedName.isEmpty { draft.name = last.name }
             lastBought = last.boughtAt

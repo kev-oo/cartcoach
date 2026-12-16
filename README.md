@@ -6,6 +6,7 @@ Hit your protein goals on a student budget. CartCoach tracks **protein, calories
 
 ## What it does today (v0.2)
 
+- **Start from Home**: a greeting and three choices for today: go shopping (scan), see your best buys, or add a product from its label when there's no barcode.
 - **Scan a barcode** with the iPhone camera, or type it in.
 - **Look it up** in [Open Food Facts](https://world.openfoodfacts.org), a free food database.
 - **See the value**: grams of protein per dollar, an A–F grade, the cost of 30 g of protein (about a meal), and the share of calories from protein.
@@ -39,12 +40,13 @@ Fuel/
 ├─ Services/       Barcode cleanup, FoodLookup protocol, Open Food Facts client and parser
 │  └─ TextRecognition/  TextReader (Vision), row grouping, nutrition label and price tag parsers
 ├─ Features/
-│  ├─ Scan/        ScanScreen, ScanModel (state), BarcodeScannerView (camera)
+│  ├─ Home/        HomeScreen (greeting, today's choices, this week), Greeting, best buy, WeekSummary
+│  ├─ Scan/        ScanScreen, ScanModel (state), BarcodeScannerView (camera), Viewfinder
 │  ├─ Product/     ProductScreen, LabelDraft (the editable label numbers), LabelPhotoModel, CameraPicker
 │  └─ Pantry/      PantryScreen, PantryRow
-├─ DesignSystem/   Grade colors and badge, number formatting
+├─ DesignSystem/   Brand colors, button styles and motion, grade colors and badge, number formatting
 └─ Support/        Preview data and sample barcodes
-FuelTests/         55 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading
+FuelTests/         61 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading, home
 └─ Fixtures/       A nutrition label and a shelf tag, read end to end by real Vision
 Design/            App icon sources (SVG: light, dark, tinted) and svg2png.swift to re-export them
 ```

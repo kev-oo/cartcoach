@@ -74,6 +74,7 @@ nonisolated struct ViewfinderCorners: Shape {
 /// The bar widths come from the digits, so it looks like a real code without being one.
 struct BarcodeArt: View {
     let digits: String
+    var showsDigits = true
 
     private var bars: [CGFloat] {
         let numbers = digits.compactMap(\.wholeNumberValue)
@@ -100,10 +101,12 @@ struct BarcodeArt: View {
                     x += width * unit
                 }
             }
-            Text(digits)
-                .font(.caption.monospaced())
-                .tracking(1)
-                .foregroundStyle(Brand.cream.opacity(0.8))
+            if showsDigits {
+                Text(digits)
+                    .font(.caption.monospaced())
+                    .tracking(1)
+                    .foregroundStyle(Brand.cream.opacity(0.8))
+            }
         }
         .accessibilityHidden(true)
     }
