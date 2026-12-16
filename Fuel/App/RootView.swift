@@ -52,7 +52,7 @@ struct RootView: View {
                 PantryScreen()
             }
         }
-        .fontDesign(.rounded)
+        .fontDesign(.default)
     }
 }
 
