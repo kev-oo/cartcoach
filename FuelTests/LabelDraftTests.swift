@@ -60,3 +60,30 @@ struct LabelDraftTests {
         #expect(draft.warnings.count == 2)  // too much protein, and more protein calories than total
     }
 }
+
+@Suite("Filling the label form")
+struct LabelDraftFillTests {
+    @Test func fillsOnlyWhatTheReadingKnows() {
+        var draft = LabelDraft(product: PreviewSamples.greekYogurt)
+        let filled = draft.fill(from: LabelReading(price: 1.5, servingsPerPackage: 4))
+        #expect(filled == [.price, .servings])
+        #expect(draft.price == "1.50")
+        #expect(draft.servingsPerPackage == "4")
+        #expect(draft.proteinPerServing == "18")  // untouched
+        #expect(draft.caloriesPerServing == "90")
+    }
+
+    @Test("Writes prices the way a tag shows them", arguments: [(3.24, "3.24"), (3.0, "3"), (2.5, "2.50")])
+    func writesPrices(price: Double, expected: String) {
+        var draft = LabelDraft(product: PreviewSamples.greekYogurt)
+        draft.fill(from: LabelReading(price: price))
+        #expect(draft.price == expected)
+    }
+
+    @Test func emptyReadingChangesNothing() {
+        var draft = LabelDraft(product: PreviewSamples.greekYogurt)
+        let before = draft
+        #expect(draft.fill(from: LabelReading()).isEmpty)
+        #expect(draft == before)
+    }
+}

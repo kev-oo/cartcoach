@@ -38,4 +38,14 @@ final class PantryItem {
             caloriesPerServing: caloriesPerServing
         )
     }
+
+    /// What the user entered last time, to pre-fill the form when they scan it again.
+    var reading: LabelReading {
+        LabelReading(
+            price: price,
+            proteinPerServing: proteinPerServing,
+            servingsPerPackage: servingsPerPackage,
+            caloriesPerServing: caloriesPerServing
+        )
+    }
 }

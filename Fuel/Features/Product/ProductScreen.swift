@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftData
 import SwiftUI
 
@@ -8,6 +9,18 @@ struct ProductScreen: View {
 
     @State private var draft: LabelDraft
     @State private var didSave = false
+    /// When the user last bought this barcode, if they have. Their numbers from then pre-fill the form.
+    @State private var lastBought: Date?
+    @State private var didPrefill = false
+    @State private var photos = LabelPhotoModel()
+    /// Asking "camera or photo library" for this kind of photo.
+    @State private var choosingSource: LabelPhotoKind?
+    @State private var cameraKind: LabelPhotoKind?
+    @State private var showingLibrary = false
+    /// Kept apart from `showingLibrary`: the picker closes before it hands over the photo,
+    /// so tying the two together would forget what kind of photo was picked.
+    @State private var libraryKind: LabelPhotoKind?
+    @State private var libraryItem: PhotosPickerItem?
     @FocusState private var focusedField: LabelDraft.Field?
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -41,6 +54,15 @@ struct ProductScreen: View {
             }
 
             Section {
+                HStack(spacing: 12) {
+                    ForEach(LabelPhotoKind.allCases) { kind in
+                        PhotoButton(kind: kind, isReading: photos.reading == kind) {
+                            startPhoto(kind)
+                        }
+                    }
+                }
+                .disabled(photos.reading != nil)
+                .listRowSeparator(.hidden, edges: .bottom)
                 NumberRow("Price", unit: "$", text: $draft.price, field: .price, focus: $focusedField)
                 NumberRow("Protein per serving", unit: "g", text: $draft.proteinPerServing, field: .protein, focus: $focusedField)
                 NumberRow("Servings per container", unit: nil, text: $draft.servingsPerPackage, field: .servings, focus: $focusedField)
@@ -70,8 +92,33 @@ struct ProductScreen: View {
                 Button("Done") { focusedField = nil }
             }
         }
-        .onAppear {
-            focusedField = isNewProduct ? .name : .price
+        .onAppear(perform: prefill)
+        .confirmationDialog(
+            choosingSource?.buttonTitle ?? "",
+            isPresented: Binding(get: { choosingSource != nil }, set: { if !$0 { choosingSource = nil } }),
+            titleVisibility: .hidden,
+            presenting: choosingSource
+        ) { kind in
+            Button("Take a photo") { cameraKind = kind }
+            Button("Choose from photos") { openLibrary(for: kind) }
+        }
+        .fullScreenCover(item: $cameraKind) { kind in
+            CameraPicker { data in read(data, as: kind) }
+                .ignoresSafeArea()
+        }
+        .photosPicker(
+            isPresented: $showingLibrary,
+            selection: $libraryItem,
+            matching: .images
+        )
+        .onChange(of: libraryItem) { _, item in
+            guard let item, let kind = libraryKind else { return }
+            libraryItem = nil
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    read(data, as: kind)
+                }
+            }
         }
     }
 
@@ -79,12 +126,20 @@ struct ProductScreen: View {
 
     private var labelFooter: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if let note = photos.note {
+                Label(note.text, systemImage: note.isProblem ? "exclamationmark.triangle" : "checkmark.circle")
+                    .foregroundStyle(note.isProblem ? Color.orange : Color.primary)
+            }
             ForEach(draft.warnings, id: \.self) { warning in
                 Label(warning, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
             }
-            if isNewProduct {
-                Text("Copy the numbers from the Nutrition Facts label.")
+            if photos.note != nil {
+                // The photo note already says where the numbers came from.
+            } else if let lastBought {
+                Text("Filled in from when you bought it on \(lastBought.formatted(.dateTime.month(.abbreviated).day())). Update the price if it changed.")
+            } else if isNewProduct {
+                Text("Copy the numbers from the Nutrition Facts label, or read them from a photo.")
             } else {
                 Text("Filled in from Open Food Facts where possible. Check it against the label: servings per container is often missing.")
             }
@@ -116,6 +171,49 @@ struct ProductScreen: View {
             .map { $0 }
     }
 
+    // MARK: Actions
+
+    /// Fills the form from the user's last purchase of this barcode, then focuses
+    /// the first thing still missing. Runs once, not again after a sheet closes.
+    private func prefill() {
+        guard !didPrefill else { return }
+        didPrefill = true
+
+        if let last = pantry.first(where: { $0.barcode == product.barcode }) {
+            draft.fill(from: last.reading)
+            if draft.trimmedName.isEmpty { draft.name = last.name }
+            lastBought = last.boughtAt
+        }
+
+        if isNewProduct && draft.trimmedName.isEmpty {
+            focusedField = .name
+        } else if draft.price.isEmpty {
+            focusedField = .price
+        }
+    }
+
+    private func startPhoto(_ kind: LabelPhotoKind) {
+        focusedField = nil
+        photos.clearNote()
+        if CameraPicker.isAvailable {
+            choosingSource = kind
+        } else {
+            openLibrary(for: kind)  // no camera (the simulator): go straight to the photo library
+        }
+    }
+
+    private func openLibrary(for kind: LabelPhotoKind) {
+        libraryKind = kind
+        showingLibrary = true
+    }
+
+    private func read(_ data: Data, as kind: LabelPhotoKind) {
+        Task {
+            guard let reading = await photos.read(data, as: kind) else { return }
+            photos.didFill(draft.fill(from: reading))
+        }
+    }
+
     private func save() {
         guard let value = draft.value, draft.canSave else { return }
         var saved = product
@@ -128,6 +226,31 @@ struct ProductScreen: View {
             try? await Task.sleep(for: .milliseconds(700))
             dismiss()
         }
+    }
+}
+
+// MARK: - Photo button
+
+private struct PhotoButton: View {
+    let kind: LabelPhotoKind
+    let isReading: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Group {
+                if isReading {
+                    ProgressView()
+                } else {
+                    Label(kind.buttonTitle, systemImage: kind.systemImage)
+                }
+            }
+            .font(.subheadline.weight(.medium))
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, minHeight: 28)
+        }
+        .buttonStyle(.bordered)
+        .accessibilityLabel(isReading ? "Reading the photo" : kind.accessibilityTitle)
     }
 }
 

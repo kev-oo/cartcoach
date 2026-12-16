@@ -7,6 +7,17 @@ import Foundation
 struct LabelDraft: Equatable {
     enum Field: Hashable {
         case name, price, protein, servings, calories
+
+        /// How the field is named in sentences like "Read the price and protein".
+        var spokenName: String {
+            switch self {
+            case .name: "name"
+            case .price: "price"
+            case .protein: "protein"
+            case .servings: "servings"
+            case .calories: "calories"
+            }
+        }
     }
 
     var name: String
@@ -18,9 +29,33 @@ struct LabelDraft: Equatable {
     /// Pre-fills everything the food database knew. Price always starts empty.
     init(product: FoodProduct) {
         name = product.name
-        proteinPerServing = product.proteinPerServing.map(Self.text) ?? ""
-        servingsPerPackage = product.servingsPerPackage.map(Self.text) ?? ""
-        caloriesPerServing = product.caloriesPerServing.map(Self.text) ?? ""
+        proteinPerServing = product.proteinPerServing.map { Self.text($0) } ?? ""
+        servingsPerPackage = product.servingsPerPackage.map { Self.text($0) } ?? ""
+        caloriesPerServing = product.caloriesPerServing.map { Self.text($0) } ?? ""
+    }
+
+    /// Fills in every number the reading has and leaves the rest alone.
+    /// Returns the fields it filled, in form order.
+    @discardableResult
+    mutating func fill(from reading: LabelReading) -> [Field] {
+        var filled: [Field] = []
+        if let price = reading.price {
+            self.price = Self.text(price, decimals: 2)
+            filled.append(.price)
+        }
+        if let protein = reading.proteinPerServing {
+            proteinPerServing = Self.text(protein)
+            filled.append(.protein)
+        }
+        if let servings = reading.servingsPerPackage {
+            servingsPerPackage = Self.text(servings)
+            filled.append(.servings)
+        }
+        if let calories = reading.caloriesPerServing {
+            caloriesPerServing = Self.text(calories)
+            filled.append(.calories)
+        }
+        return filled
     }
 
     var trimmedName: String {
@@ -74,8 +109,11 @@ struct LabelDraft: Equatable {
         return value
     }
 
-    /// Writes a number back into a field: "18", "2.5".
-    static func text(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never))
+    /// Writes a number back into a field: "18", "2.5", or with `decimals: 2`, "3.24" and "3".
+    static func text(_ value: Double, decimals: Int = 1) -> String {
+        if decimals > 1, value.rounded() != value {
+            return value.formatted(.number.precision(.fractionLength(decimals)).grouping(.never))
+        }
+        return value.formatted(.number.precision(.fractionLength(0...decimals)).grouping(.never))
     }
 }

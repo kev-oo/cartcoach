@@ -4,12 +4,14 @@ Hit your protein goals on a student budget. Fuel tracks **protein, calories and 
 
 > Working name. Check the App Store for conflicts before launch.
 
-## What it does today (v0.1)
+## What it does today (v0.2)
 
 - **Scan a barcode** with the iPhone camera, or type it in.
 - **Look it up** in [Open Food Facts](https://world.openfoodfacts.org), a free food database.
 - **See the value**: grams of protein per dollar, an A–F grade, the cost of 30 g of protein (about a meal), and the share of calories from protein.
+- **Read the numbers from photos**: point the camera at the Nutrition Facts panel to fill in protein, servings and calories, or at the shelf tag to fill in the price. Text recognition runs on the phone; the photo is never stored or sent anywhere.
 - **Fix the label numbers**: the database is crowd-sourced and often missing "servings per container", so every number can be corrected from the package. Products that aren't in the database can be entered by hand.
+- **Remembers what you entered**: scan something you've bought before and your last price and label numbers fill in, so a repeat purchase is one tap.
 - **"Bought it"** saves the item to the **Pantry**, which ranks everything by protein per dollar and suggests better buys on the product screen.
 
 ## Run it
@@ -17,7 +19,7 @@ Hit your protein goals on a student budget. Fuel tracks **protein, calories and 
 Requirements: a Mac with Xcode 27 or newer. The project has no outside packages.
 
 1. Open `Fuel.xcodeproj` in Xcode.
-2. Pick an iPhone simulator and press **Run** (⌘R). The simulator has no camera, so use **Try a sample** or type a barcode.
+2. Pick an iPhone simulator and press **Run** (⌘R). The simulator has no camera, so use **Try a sample** or type a barcode. To try photo reading, drag a picture of a label or price tag onto the simulator to add it to Photos; `FuelTests/Fixtures` has two.
 3. To scan for real, plug in your iPhone, choose it as the run destination, and in **Signing & Capabilities** pick your Apple ID as the team. Without a paid developer account, the app stays installed for 7 days at a time.
 
 Run the tests with ⌘U, or from Terminal:
@@ -28,20 +30,22 @@ xcodebuild test -project Fuel.xcodeproj -scheme Fuel -destination 'platform=iOS 
 
 ## How it's built
 
-SwiftUI, SwiftData, VisionKit, Swift Testing. iOS 18+, Swift 6 language mode, main-actor by default.
+SwiftUI, SwiftData, VisionKit, Vision, PhotosUI, Swift Testing. iOS 18+, Swift 6 language mode, main-actor by default.
 
 ```
 Fuel/
 ├─ App/            Entry point and tabs
-├─ Models/         ProteinValue (the math), ValueGrade, FoodProduct, PantryItem (SwiftData)
+├─ Models/         ProteinValue (the math), ValueGrade, FoodProduct, PantryItem (SwiftData), LabelReading
 ├─ Services/       Barcode cleanup, FoodLookup protocol, Open Food Facts client and parser
+│  └─ TextRecognition/  TextReader (Vision), row grouping, nutrition label and price tag parsers
 ├─ Features/
 │  ├─ Scan/        ScanScreen, ScanModel (state), BarcodeScannerView (camera)
-│  ├─ Product/     ProductScreen, LabelDraft (the editable label numbers)
+│  ├─ Product/     ProductScreen, LabelDraft (the editable label numbers), LabelPhotoModel, CameraPicker
 │  └─ Pantry/      PantryScreen, PantryRow
 ├─ DesignSystem/   Grade colors and badge, number formatting
 └─ Support/        Preview data and sample barcodes
-FuelTests/         29 unit tests: math, grades, barcodes, parsing, label form, scan flow
+FuelTests/         55 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading
+└─ Fixtures/       A nutrition label and a shelf tag, read end to end by real Vision
 ```
 
 Decisions worth knowing:
@@ -51,12 +55,15 @@ Decisions worth knowing:
 - **Network and parsing are separate.** `OpenFoodFactsParser` is tested with saved JSON, including messy real-world data (numbers as text, per-100 g values only, missing fields).
 - **Barcodes are cleaned before any lookup.** UPC-A, UPC-E and EAN codes are normalized and check-digit validated, so typos never hit the network.
 - **Saved data is copied, not re-fetched.** Pantry items keep the user's corrected numbers and work offline.
+- **Photo reading is text in, numbers out.** `VisionTextReader` turns a photo into rows of text; the parsers are plain functions tested on real OCR output (split rows, a zero read as the letter O, footnotes that mention calories and protein).
+- **Price tags get several looks.** Vision often skips the big price on a shelf tag and reads raised cents oddly ("$297", "$2°"). If the whole photo shows no clear price, the app reads five zoomed-in parts and they vote: prices with cents beat whole dollars, then the most votes, then the tallest text.
 
 ## Roadmap
 
 | Step | Feature |
 |---|---|
-| Next | Read the shelf price tag with the camera (VisionKit text recognition) |
+| Done | Read the Nutrition Facts panel and shelf price tag from a photo, remember past entries |
+| Next | Pick the store when you buy, and compare prices across stores |
 | | Today screen: protein, calories and dollars rings, daily goals, streak |
 | | Snap a meal: AI estimates the macros; pantry items price home meals automatically |
 | | Home-screen widget: protein left today, dollars left this week |
