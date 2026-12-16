@@ -5,6 +5,8 @@ import SwiftUI
 /// week is built and the Plan tab opens.
 struct SetupFlow: View {
     var onFinish: () -> Void
+    /// When set (setup run again from Settings), the welcome screen shows a close button.
+    var onCancel: (() -> Void)? = nil
 
     @Environment(\.modelContext) private var context
     @Query private var overrides: [PriceOverride]
@@ -46,6 +48,21 @@ struct SetupFlow: View {
             switch step {
             case .welcome:
                 WelcomeStep { go(to: .goal) }
+                    .overlay(alignment: .topLeading) {
+                        if let onCancel {
+                            Button(action: onCancel) {
+                                Image(systemName: "xmark")
+                                    .font(.body.weight(.medium))
+                                    .foregroundStyle(.primary)
+                                    .frame(width: 44, height: 44)
+                                    .background(Color(.secondarySystemBackground), in: .circle)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Close")
+                            .padding(.horizontal, 20)
+                            .padding(.top, 10)
+                        }
+                    }
                     .transition(.opacity)
             case .building:
                 BuildingStep(goals: goals, budget: budget, work: buildWeek, onDone: onFinish)

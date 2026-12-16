@@ -22,6 +22,16 @@ struct StoreTests {
         #expect(Stores.normalized("   ") == nil)
     }
 
+    @Test func usualFallsBack() {
+        #expect(Stores.mostUsed(in: [], fallback: "Aldi") == "Aldi")
+        #expect(Stores.mostUsed(in: [item("1", price: 1, store: "Kroger", daysAgo: 0)], fallback: "Aldi") == "Kroger")
+    }
+
+    @Test func lastFallsBack() {
+        #expect(Stores.lastUsed(in: [item("1", price: 1, store: nil, daysAgo: 0)], fallback: "Lidl") == "Lidl")
+        #expect(Stores.lastUsed(in: [item("1", price: 1, store: "Target", daysAgo: 0)], fallback: "Lidl") == "Target")
+    }
+
     @Test func mostUsedCountsPurchases() {
         let items = [item("1", price: 1, store: "Aldi", daysAgo: 0), item("2", price: 1, store: "Walmart", daysAgo: 1),
                      item("3", price: 1, store: "Walmart", daysAgo: 2), item("4", price: 1, store: nil, daysAgo: 3)]

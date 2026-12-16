@@ -9,12 +9,13 @@ struct ShoppingListScreen: View {
 
     @Environment(\.modelContext) private var context
     @Query private var pantry: [PantryItem]
+    @AppStorage(SetupKeys.store) private var setupStore = ""
 
     var body: some View {
         let items = ShoppingList.items(for: plan, prices: prices)
         let total = items.map(\.cost).reduce(0, +)
         List {
-            if let store = Stores.mostUsed(in: pantry) {
+            if let store = Stores.mostUsed(in: pantry, fallback: setupStore.isEmpty ? nil : setupStore) {
                 Section {
                     Label("Your usual store: \(store)", systemImage: "storefront")
                         .foregroundStyle(.secondary)

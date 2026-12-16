@@ -27,6 +27,7 @@ struct ProductScreen: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \PantryItem.boughtAt, order: .reverse) private var pantry: [PantryItem]
+    @AppStorage(SetupKeys.store) private var setupStore = ""
 
     init(product: FoodProduct) {
         self.product = product
@@ -209,7 +210,7 @@ struct ProductScreen: View {
     private func prefill() {
         guard !didPrefill else { return }
         didPrefill = true
-        store = Stores.lastUsed(in: pantry)
+        store = Stores.lastUsed(in: pantry, fallback: setupStore.isEmpty ? nil : setupStore)
 
         // Products without a barcode have nothing to match on.
         if !product.barcode.isEmpty, let last = pantry.first(where: { $0.barcode == product.barcode }) {

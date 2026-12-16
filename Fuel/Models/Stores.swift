@@ -13,25 +13,26 @@ enum Stores {
         return defaults.first { $0.caseInsensitiveCompare(trimmed) == .orderedSame } ?? trimmed
     }
 
-    /// The store of the most recent purchase that has one.
+    /// The store of the most recent purchase that has one, else `fallback` (the store picked in setup).
     @MainActor
-    static func lastUsed(in items: [PantryItem]) -> String? {
+    static func lastUsed(in items: [PantryItem], fallback: String? = nil) -> String? {
         items
             .filter { $0.store != nil }
             .max { $0.boughtAt < $1.boughtAt }?
-            .store
+            .store ?? fallback
     }
 
-    /// The store with the most purchases. A tie goes to the one used most recently.
+    /// The store with the most purchases, else `fallback` (the store picked in setup). A tie goes to the
+    /// one used most recently.
     @MainActor
-    static func mostUsed(in items: [PantryItem]) -> String? {
+    static func mostUsed(in items: [PantryItem], fallback: String? = nil) -> String? {
         var counts: [String: (count: Int, last: Date)] = [:]
         for item in items {
             guard let store = item.store else { continue }
             let seen = counts[store]
             counts[store] = ((seen?.count ?? 0) + 1, max(seen?.last ?? .distantPast, item.boughtAt))
         }
-        return counts.max { ($0.value.count, $0.value.last) < ($1.value.count, $1.value.last) }?.key
+        return counts.max { ($0.value.count, $0.value.last) < ($1.value.count, $1.value.last) }?.key ?? fallback
     }
 
     /// The built-in stores, then any the user added, alphabetically.

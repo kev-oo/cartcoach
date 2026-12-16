@@ -12,6 +12,7 @@ struct HomeScreen: View {
     @State private var now = Date.now
     @State private var addingFromLabel = false
     @State private var appeared = false
+    @State private var showingSettings = false
 
     var body: some View {
         NavigationStack {
@@ -41,6 +42,9 @@ struct HomeScreen: View {
                 ProductScreen(product: FoodProduct(barcode: "", name: ""))
             }
             .onAppear { appeared = true }
+            .sheet(isPresented: $showingSettings) {
+                SettingsScreen(selection: $selection)
+            }
             // Keep the greeting and the week right if the app sat in the background for hours.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { now = .now }
@@ -64,6 +68,18 @@ struct HomeScreen: View {
                 Text(now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                Button {
+                    showingSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Settings")
+                .padding(.trailing, -12)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(Greeting.text(at: now))
