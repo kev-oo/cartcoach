@@ -1,0 +1,6 @@
+{
+  "images" : [
+    { "filename" : "food-canned-tuna.jpg", "idiom" : "universal" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}
