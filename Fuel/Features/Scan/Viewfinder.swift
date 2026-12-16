@@ -5,6 +5,8 @@ import SwiftUI
 struct ViewfinderFrame: View {
     /// The camera is scanning right now.
     var isLive: Bool
+    /// Gold on the forest panel, white over the camera.
+    var color: Color = Brand.gold
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var sweeps: Bool { isLive && !reduceMotion }
@@ -12,7 +14,7 @@ struct ViewfinderFrame: View {
     var body: some View {
         ZStack {
             ViewfinderCorners()
-                .stroke(Brand.gold, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                .stroke(color, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             TimelineView(.animation(paused: !sweeps)) { timeline in
                 GeometryReader { geo in
                     scanLine
@@ -29,10 +31,10 @@ struct ViewfinderFrame: View {
         Capsule()
             .fill(LinearGradient(
                 stops: [
-                    .init(color: Brand.gold.opacity(0), location: 0),
-                    .init(color: Brand.gold, location: 0.15),
-                    .init(color: Brand.gold, location: 0.85),
-                    .init(color: Brand.gold.opacity(0), location: 1),
+                    .init(color: color.opacity(0), location: 0),
+                    .init(color: color, location: 0.15),
+                    .init(color: color, location: 0.85),
+                    .init(color: color.opacity(0), location: 1),
                 ],
                 startPoint: .leading, endPoint: .trailing
             ))
