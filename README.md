@@ -14,6 +14,7 @@ Hit your protein goals on a student budget. CartCoach tracks **protein, calories
 - **Fix the label numbers**: the database is crowd-sourced and often missing "servings per container", so every number can be corrected from the package. Products that aren't in the database can be entered by hand.
 - **Remembers what you entered**: scan something you've bought before and your last price and label numbers fill in, so a repeat purchase is one tap.
 - **"Bought it"** saves the item to the **Pantry**, which ranks everything by protein per dollar and suggests better buys on the product screen.
+- **Pick the store** with one tap (your last store is already selected, and you can add your own). Buy the same product at two stores and the product screen shows your latest price at each, like "$0.30 cheaper at Aldi than Walmart".
 
 ## Run it
 
@@ -36,17 +37,17 @@ SwiftUI, SwiftData, VisionKit, Vision, PhotosUI, Swift Testing. iOS 18+, Swift 6
 ```
 Fuel/
 ├─ App/            Entry point and tabs
-├─ Models/         ProteinValue (the math), ValueGrade, FoodProduct, PantryItem (SwiftData), LabelReading
+├─ Models/         ProteinValue (the math), ValueGrade, FoodProduct, PantryItem (SwiftData), LabelReading, Stores and StorePrice
 ├─ Services/       Barcode cleanup, FoodLookup protocol, Open Food Facts client and parser
 │  └─ TextRecognition/  TextReader (Vision), row grouping, nutrition label and price tag parsers
 ├─ Features/
 │  ├─ Home/        HomeScreen (greeting, today's choices, this week), Greeting, best buy, WeekSummary
 │  ├─ Scan/        ScanScreen, ScanModel (state), BarcodeScannerView (camera), Viewfinder
-│  ├─ Product/     ProductScreen, LabelDraft (the editable label numbers), LabelPhotoModel, CameraPicker
+│  ├─ Product/     ProductScreen, LabelDraft (the editable label numbers), LabelPhotoModel, CameraPicker, StorePicker
 │  └─ Pantry/      PantryScreen, PantryRow
 ├─ DesignSystem/   Brand colors, button styles and motion, grade colors and badge, number formatting
 └─ Support/        Preview data and sample barcodes
-FuelTests/         61 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading, home
+FuelTests/         66 tests: math, grades, barcodes, parsing, label form, scan flow, photo reading, home, stores
 └─ Fixtures/       A nutrition label and a shelf tag, read end to end by real Vision
 Design/            App icon sources (SVG: light, dark, tinted) and svg2png.swift to re-export them
 ```
@@ -74,12 +75,13 @@ Decisions worth knowing:
 | Step | Feature |
 |---|---|
 | Done | Read the Nutrition Facts panel and shelf price tag from a photo, remember past entries |
-| Next | Pick the store when you buy, and compare prices across stores |
+| Done | Home tab; pick the store when you buy, and compare prices across stores |
+| Next | Budget meal planner: set a weekly budget with a slider, get meals that hit your protein |
 | | Today screen: protein, calories and dollars rings, daily goals, streak |
 | | Snap a meal: AI estimates the macros; pantry items price home meals automatically |
 | | Home-screen widget: protein left today, dollars left this week |
 | | TestFlight beta with 10–20 testers |
-| Later | Budget meal-prep planner, menu scanning, Apple Health |
+| Later | Menu scanning, Apple Health |
 
 ## Credits
 

@@ -54,9 +54,10 @@ struct PantryRow: View {
                 Text(item.name)
                     .font(.body.weight(.medium))
                     .lineLimit(1)
-                Text("\(Format.money(item.price)) · \(Format.grams(value.totalProtein)) protein")
+                Text(([Format.money(item.price), "\(Format.grams(value.totalProtein)) protein", item.store].compactMap { $0 }).joined(separator: " · "))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
 
             Spacer(minLength: 8)

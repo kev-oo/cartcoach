@@ -39,19 +39,19 @@ enum PreviewSamples {
             for: PantryItem.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
-        let purchases: [(FoodProduct, Double)] = [
-            (greekYogurt, 1.48),
-            (proteinShake, 3.24),
-            (peanutButter, 2.97),
+        let purchases: [(FoodProduct, Double, String)] = [
+            (greekYogurt, 1.48, "Walmart"),
+            (proteinShake, 3.24, "Aldi"),
+            (peanutButter, 2.97, "Kroger"),
         ]
-        for (product, price) in purchases {
+        for (product, price, store) in purchases {
             let value = ProteinValue(
                 price: price,
                 proteinPerServing: product.proteinPerServing ?? 0,
                 servingsPerPackage: product.servingsPerPackage ?? 1,
                 caloriesPerServing: product.caloriesPerServing
             )
-            container.mainContext.insert(PantryItem(product: product, value: value))
+            container.mainContext.insert(PantryItem(product: product, value: value, store: store))
         }
         return container
     }()

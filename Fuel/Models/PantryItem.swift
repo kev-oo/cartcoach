@@ -17,8 +17,10 @@ final class PantryItem {
     var servingsPerPackage: Double
     var caloriesPerServing: Double?
     var boughtAt: Date
+    /// Where it was bought. `nil` for items saved before stores existed, or when the user skipped it.
+    var store: String?
 
-    init(product: FoodProduct, value: ProteinValue, boughtAt: Date = .now) {
+    init(product: FoodProduct, value: ProteinValue, store: String? = nil, boughtAt: Date = .now) {
         barcode = product.barcode
         name = product.name
         brand = product.brand
@@ -27,6 +29,7 @@ final class PantryItem {
         proteinPerServing = value.proteinPerServing
         servingsPerPackage = value.servingsPerPackage
         caloriesPerServing = value.caloriesPerServing
+        self.store = store
         self.boughtAt = boughtAt
     }
 

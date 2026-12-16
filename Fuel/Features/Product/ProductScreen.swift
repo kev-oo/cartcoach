@@ -12,6 +12,8 @@ struct ProductScreen: View {
     /// When the user last bought this barcode, if they have. Their numbers from then pre-fill the form.
     @State private var lastBought: Date?
     @State private var didPrefill = false
+    /// Where it's being bought. Starts on the user's last store.
+    @State private var store: String?
     @State private var photos = LabelPhotoModel()
     /// Asking "camera or photo library" for this kind of photo.
     @State private var choosingSource: LabelPhotoKind?
@@ -71,6 +73,21 @@ struct ProductScreen: View {
                 Text("From the label")
             } footer: {
                 labelFooter
+            }
+
+            Section("Store") {
+                StorePicker(choices: storeChoices, selection: $store)
+                    .listRowInsets(EdgeInsets())
+            }
+
+            if storePrices.count >= 2 {
+                Section {
+                    StorePriceList(prices: storePrices)
+                } header: {
+                    Text("Your prices at each store")
+                } footer: {
+                    if let summary = StorePriceList.summary(of: storePrices) { Text(summary) }
+                }
             }
 
             if !betterBuys.isEmpty {
@@ -159,6 +176,18 @@ struct ProductScreen: View {
         .background(.bar)
     }
 
+    /// The built-in stores and the user's own, plus one just typed in "Other".
+    private var storeChoices: [String] {
+        let choices = Stores.choices(from: pantry)
+        guard let store, !choices.contains(store) else { return choices }
+        return choices + [store]
+    }
+
+    /// The user's latest price for this barcode at each store, cheapest first.
+    private var storePrices: [StorePrice] {
+        StorePrice.latest(barcode: product.barcode, in: pantry)
+    }
+
     /// Up to three things already in the pantry that beat this product, one per product.
     private var betterBuys: [PantryItem] {
         guard let current = draft.value?.gramsPerDollar else { return [] }
@@ -180,6 +209,7 @@ struct ProductScreen: View {
     private func prefill() {
         guard !didPrefill else { return }
         didPrefill = true
+        store = Stores.lastUsed(in: pantry)
 
         // Products without a barcode have nothing to match on.
         if !product.barcode.isEmpty, let last = pantry.first(where: { $0.barcode == product.barcode }) {
@@ -221,7 +251,7 @@ struct ProductScreen: View {
         guard let value = draft.value, draft.canSave else { return }
         var saved = product
         saved.name = draft.trimmedName
-        modelContext.insert(PantryItem(product: saved, value: value))
+        modelContext.insert(PantryItem(product: saved, value: value, store: store))
         focusedField = nil
         didSave = true
 
