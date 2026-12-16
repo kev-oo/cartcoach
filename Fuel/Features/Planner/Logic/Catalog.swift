@@ -48,6 +48,8 @@ nonisolated struct Ingredient: Identifiable, Hashable, Sendable {
     let typicalPrice: Double
     let proteinPerUnit: Double
     let caloriesPerUnit: Double
+    var carbsPerUnit: Double = 0
+    var fatPerUnit: Double = 0
 
     /// "3 eggs", "2 slices bread", "200 g chicken thighs", "0.5 cup lentils".
     func describe(_ amount: Double) -> String {
@@ -74,6 +76,8 @@ nonisolated struct Meal: Identifiable, Hashable, Sendable {
 
     var protein: Double { total(\.proteinPerUnit) }
     var calories: Double { total(\.caloriesPerUnit) }
+    var carbs: Double { total(\.carbsPerUnit) }
+    var fat: Double { total(\.fatPerUnit) }
 
     /// "3 eggs, 2 slices bread".
     var partsText: String {

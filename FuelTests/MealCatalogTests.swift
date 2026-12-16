@@ -42,4 +42,21 @@ struct MealCatalogTests {
             #expect(ingredient.caloriesPerUnit > 0, "\(ingredient.id)")
         }
     }
+
+    @Test func caloriesMatchMacros() {
+        for ingredient in MealCatalog.ingredients {
+            let fromMacros = 4 * ingredient.proteinPerUnit + 4 * ingredient.carbsPerUnit + 9 * ingredient.fatPerUnit
+            let gap = abs(fromMacros - ingredient.caloriesPerUnit)
+            #expect(gap <= 0.2 * ingredient.caloriesPerUnit, "\(ingredient.id): \(fromMacros) vs \(ingredient.caloriesPerUnit)")
+            #expect(ingredient.carbsPerUnit >= 0 && ingredient.fatPerUnit >= 0, "\(ingredient.id)")
+        }
+    }
+
+    @Test func mealMacrosAddUp() throws {
+        let meal = try #require(MealCatalog.meal("eggs-and-toast"))
+        let eggs = try #require(MealCatalog.ingredient("eggs"))
+        let bread = try #require(MealCatalog.ingredient("bread"))
+        #expect(meal.carbs == 3 * eggs.carbsPerUnit + 2 * bread.carbsPerUnit)
+        #expect(meal.fat == 3 * eggs.fatPerUnit + 2 * bread.fatPerUnit)
+    }
 }

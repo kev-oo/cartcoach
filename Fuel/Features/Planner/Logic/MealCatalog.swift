@@ -3,34 +3,34 @@ import Foundation
 /// The built-in staples and meals the planner chooses from.
 ///
 /// Prices are rough Walmart and Aldi prices in the New River Valley, late 2026, and the app labels
-/// them as typical. Nutrition is per unit from standard label values.
+/// them as typical. Nutrition is per unit from standard label and USDA values.
 nonisolated enum MealCatalog {
     static let ingredients: [Ingredient] = [
         // Meat and eggs
-        Ingredient(id: "eggs", name: "Eggs", partName: "", aisle: .meatAndEggs, unit: "egg", package: "dozen", unitsPerPackage: 12, typicalPrice: 3.20, proteinPerUnit: 6.3, caloriesPerUnit: 72),
-        Ingredient(id: "chicken-thighs", name: "Chicken thighs", partName: "chicken thighs", aisle: .meatAndEggs, unit: "g", package: "3 lb pack", unitsPerPackage: 1360, typicalPrice: 6.50, proteinPerUnit: 0.19, caloriesPerUnit: 1.2),
-        Ingredient(id: "chicken-breast", name: "Chicken breast", partName: "chicken breast", aisle: .meatAndEggs, unit: "g", package: "3 lb pack", unitsPerPackage: 1360, typicalPrice: 8.97, proteinPerUnit: 0.23, caloriesPerUnit: 1.2),
-        Ingredient(id: "ground-turkey", name: "Ground turkey", partName: "ground turkey", aisle: .meatAndEggs, unit: "g", package: "1 lb pack", unitsPerPackage: 454, typicalPrice: 3.98, proteinPerUnit: 0.19, caloriesPerUnit: 1.5),
+        Ingredient(id: "eggs", name: "Eggs", partName: "", aisle: .meatAndEggs, unit: "egg", package: "dozen", unitsPerPackage: 12, typicalPrice: 3.20, proteinPerUnit: 6.3, caloriesPerUnit: 72, carbsPerUnit: 0.4, fatPerUnit: 4.8),
+        Ingredient(id: "chicken-thighs", name: "Chicken thighs", partName: "chicken thighs", aisle: .meatAndEggs, unit: "g", package: "3 lb pack", unitsPerPackage: 1360, typicalPrice: 6.50, proteinPerUnit: 0.19, caloriesPerUnit: 1.2, carbsPerUnit: 0, fatPerUnit: 0.045),
+        Ingredient(id: "chicken-breast", name: "Chicken breast", partName: "chicken breast", aisle: .meatAndEggs, unit: "g", package: "3 lb pack", unitsPerPackage: 1360, typicalPrice: 8.97, proteinPerUnit: 0.23, caloriesPerUnit: 1.2, carbsPerUnit: 0, fatPerUnit: 0.026),
+        Ingredient(id: "ground-turkey", name: "Ground turkey", partName: "ground turkey", aisle: .meatAndEggs, unit: "g", package: "1 lb pack", unitsPerPackage: 454, typicalPrice: 3.98, proteinPerUnit: 0.19, caloriesPerUnit: 1.5, carbsPerUnit: 0, fatPerUnit: 0.08),
         // Dairy
-        Ingredient(id: "greek-yogurt", name: "Greek yogurt, plain", partName: "Greek yogurt", aisle: .dairy, unit: "g", package: "32 oz tub", unitsPerPackage: 907, typicalPrice: 4.48, proteinPerUnit: 0.10, caloriesPerUnit: 0.55),
-        Ingredient(id: "milk", name: "Milk, 2%", partName: "milk", aisle: .dairy, unit: "cup", package: "gallon", unitsPerPackage: 16, typicalPrice: 3.18, proteinPerUnit: 8, caloriesPerUnit: 120),
-        Ingredient(id: "cottage-cheese", name: "Cottage cheese", partName: "cottage cheese", aisle: .dairy, unit: "g", package: "24 oz tub", unitsPerPackage: 680, typicalPrice: 3.48, proteinPerUnit: 0.11, caloriesPerUnit: 0.9),
-        Ingredient(id: "cheese", name: "Shredded cheese", partName: "shredded cheese", aisle: .dairy, unit: "g", package: "8 oz bag", unitsPerPackage: 227, typicalPrice: 2.24, proteinPerUnit: 0.25, caloriesPerUnit: 4.0),
+        Ingredient(id: "greek-yogurt", name: "Greek yogurt, plain", partName: "Greek yogurt", aisle: .dairy, unit: "g", package: "32 oz tub", unitsPerPackage: 907, typicalPrice: 4.48, proteinPerUnit: 0.10, caloriesPerUnit: 0.55, carbsPerUnit: 0.036, fatPerUnit: 0.004),
+        Ingredient(id: "milk", name: "Milk, 2%", partName: "milk", aisle: .dairy, unit: "cup", package: "gallon", unitsPerPackage: 16, typicalPrice: 3.18, proteinPerUnit: 8, caloriesPerUnit: 120, carbsPerUnit: 12, fatPerUnit: 5),
+        Ingredient(id: "cottage-cheese", name: "Cottage cheese", partName: "cottage cheese", aisle: .dairy, unit: "g", package: "24 oz tub", unitsPerPackage: 680, typicalPrice: 3.48, proteinPerUnit: 0.11, caloriesPerUnit: 0.9, carbsPerUnit: 0.04, fatPerUnit: 0.025),
+        Ingredient(id: "cheese", name: "Shredded cheese", partName: "shredded cheese", aisle: .dairy, unit: "g", package: "8 oz bag", unitsPerPackage: 227, typicalPrice: 2.24, proteinPerUnit: 0.25, caloriesPerUnit: 4.0, carbsPerUnit: 0.02, fatPerUnit: 0.33),
         // Grains and bread
-        Ingredient(id: "rice", name: "White rice", partName: "rice", aisle: .grainsAndBread, unit: "cup", package: "5 lb bag", unitsPerPackage: 11.3, typicalPrice: 3.68, proteinPerUnit: 13, caloriesPerUnit: 675),
-        Ingredient(id: "oats", name: "Oats", partName: "oats", aisle: .grainsAndBread, unit: "cup", package: "42 oz canister", unitsPerPackage: 15, typicalPrice: 4.28, proteinPerUnit: 10, caloriesPerUnit: 300),
-        Ingredient(id: "bread", name: "Wheat bread", partName: "bread", aisle: .grainsAndBread, unit: "slice", package: "20 oz loaf", unitsPerPackage: 20, typicalPrice: 1.88, proteinPerUnit: 4, caloriesPerUnit: 80),
-        Ingredient(id: "pasta", name: "Pasta", partName: "pasta", aisle: .grainsAndBread, unit: "g", package: "1 lb box", unitsPerPackage: 454, typicalPrice: 1.12, proteinPerUnit: 0.13, caloriesPerUnit: 3.6),
-        Ingredient(id: "tortillas", name: "Flour tortillas", partName: "", aisle: .grainsAndBread, unit: "tortilla", package: "10 pack", unitsPerPackage: 10, typicalPrice: 2.48, proteinPerUnit: 4, caloriesPerUnit: 140),
+        Ingredient(id: "rice", name: "White rice", partName: "rice", aisle: .grainsAndBread, unit: "cup", package: "5 lb bag", unitsPerPackage: 11.3, typicalPrice: 3.68, proteinPerUnit: 13, caloriesPerUnit: 675, carbsPerUnit: 148, fatPerUnit: 1.2),
+        Ingredient(id: "oats", name: "Oats", partName: "oats", aisle: .grainsAndBread, unit: "cup", package: "42 oz canister", unitsPerPackage: 15, typicalPrice: 4.28, proteinPerUnit: 10, caloriesPerUnit: 300, carbsPerUnit: 54, fatPerUnit: 5),
+        Ingredient(id: "bread", name: "Wheat bread", partName: "bread", aisle: .grainsAndBread, unit: "slice", package: "20 oz loaf", unitsPerPackage: 20, typicalPrice: 1.88, proteinPerUnit: 4, caloriesPerUnit: 80, carbsPerUnit: 14, fatPerUnit: 1),
+        Ingredient(id: "pasta", name: "Pasta", partName: "pasta", aisle: .grainsAndBread, unit: "g", package: "1 lb box", unitsPerPackage: 454, typicalPrice: 1.12, proteinPerUnit: 0.13, caloriesPerUnit: 3.6, carbsPerUnit: 0.75, fatPerUnit: 0.015),
+        Ingredient(id: "tortillas", name: "Flour tortillas", partName: "", aisle: .grainsAndBread, unit: "tortilla", package: "10 pack", unitsPerPackage: 10, typicalPrice: 2.48, proteinPerUnit: 4, caloriesPerUnit: 140, carbsPerUnit: 24, fatPerUnit: 3.5),
         // Produce and frozen
-        Ingredient(id: "frozen-broccoli", name: "Frozen broccoli", partName: "frozen broccoli", aisle: .produceAndFrozen, unit: "cup", package: "12 oz bag", unitsPerPackage: 4, typicalPrice: 1.18, proteinPerUnit: 2.5, caloriesPerUnit: 30),
-        Ingredient(id: "frozen-vegetables", name: "Frozen mixed vegetables", partName: "frozen vegetables", aisle: .produceAndFrozen, unit: "cup", package: "12 oz bag", unitsPerPackage: 3.5, typicalPrice: 1.18, proteinPerUnit: 3, caloriesPerUnit: 60),
-        Ingredient(id: "bananas", name: "Bananas", partName: "", aisle: .produceAndFrozen, unit: "banana", package: "bunch of 6", unitsPerPackage: 6, typicalPrice: 1.50, proteinPerUnit: 1.3, caloriesPerUnit: 105),
+        Ingredient(id: "frozen-broccoli", name: "Frozen broccoli", partName: "frozen broccoli", aisle: .produceAndFrozen, unit: "cup", package: "12 oz bag", unitsPerPackage: 4, typicalPrice: 1.18, proteinPerUnit: 2.5, caloriesPerUnit: 30, carbsPerUnit: 5, fatPerUnit: 0.3),
+        Ingredient(id: "frozen-vegetables", name: "Frozen mixed vegetables", partName: "frozen vegetables", aisle: .produceAndFrozen, unit: "cup", package: "12 oz bag", unitsPerPackage: 3.5, typicalPrice: 1.18, proteinPerUnit: 3, caloriesPerUnit: 60, carbsPerUnit: 12, fatPerUnit: 0.3),
+        Ingredient(id: "bananas", name: "Bananas", partName: "", aisle: .produceAndFrozen, unit: "banana", package: "bunch of 6", unitsPerPackage: 6, typicalPrice: 1.50, proteinPerUnit: 1.3, caloriesPerUnit: 105, carbsPerUnit: 27, fatPerUnit: 0.4),
         // Pantry
-        Ingredient(id: "canned-tuna", name: "Canned tuna", partName: "tuna", aisle: .pantry, unit: "can", package: "5 oz can", unitsPerPackage: 1, typicalPrice: 1.05, proteinPerUnit: 25, caloriesPerUnit: 120),
-        Ingredient(id: "black-beans", name: "Black beans", partName: "black beans", aisle: .pantry, unit: "can", package: "15 oz can", unitsPerPackage: 1, typicalPrice: 0.89, proteinPerUnit: 21, caloriesPerUnit: 385),
-        Ingredient(id: "lentils", name: "Dry lentils", partName: "lentils", aisle: .pantry, unit: "cup", package: "1 lb bag", unitsPerPackage: 2.3, typicalPrice: 1.48, proteinPerUnit: 46, caloriesPerUnit: 680),
-        Ingredient(id: "peanut-butter", name: "Peanut butter", partName: "peanut butter", aisle: .pantry, unit: "tbsp", package: "40 oz jar", unitsPerPackage: 70, typicalPrice: 4.98, proteinPerUnit: 3.5, caloriesPerUnit: 95),
+        Ingredient(id: "canned-tuna", name: "Canned tuna", partName: "tuna", aisle: .pantry, unit: "can", package: "5 oz can", unitsPerPackage: 1, typicalPrice: 1.05, proteinPerUnit: 25, caloriesPerUnit: 120, carbsPerUnit: 0, fatPerUnit: 1.5),
+        Ingredient(id: "black-beans", name: "Black beans", partName: "black beans", aisle: .pantry, unit: "can", package: "15 oz can", unitsPerPackage: 1, typicalPrice: 0.89, proteinPerUnit: 21, caloriesPerUnit: 385, carbsPerUnit: 70, fatPerUnit: 1.5),
+        Ingredient(id: "lentils", name: "Dry lentils", partName: "lentils", aisle: .pantry, unit: "cup", package: "1 lb bag", unitsPerPackage: 2.3, typicalPrice: 1.48, proteinPerUnit: 46, caloriesPerUnit: 680, carbsPerUnit: 116, fatPerUnit: 2),
+        Ingredient(id: "peanut-butter", name: "Peanut butter", partName: "peanut butter", aisle: .pantry, unit: "tbsp", package: "40 oz jar", unitsPerPackage: 70, typicalPrice: 4.98, proteinPerUnit: 3.5, caloriesPerUnit: 95, carbsPerUnit: 3.5, fatPerUnit: 8),
     ]
 
     static let meals: [Meal] = [
